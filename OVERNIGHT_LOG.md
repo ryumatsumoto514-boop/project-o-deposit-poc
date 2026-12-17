@@ -56334,3 +56334,21 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-17T05:55:00Z
 Independent second-opinion review: fetched the live landing HTML and `/api/deposits` response with `curl`, then inspected `app/api/deposits/route.ts`, `app/api/deposits/[id]/pull/route.ts`, `app/api/deposits/[id]/reconcile/route.ts`, `lib/pull.ts`, and `lib/relayer.ts`. Found a missed duplicate-transfer edge case: if the relayer RPC accepts `transferFrom()` but times out before returning its hash, `lib/pull.ts` previously stored no hash and the reconciliation poll retried it, potentially pulling the exact deposit twice. Updated `lib/pull.ts` to park non-gas submission errors with an explicit unknown-outcome message and suppress automatic retries for that record pending manual transaction-history review. `npm run build` succeeded (with existing dependency/critical-dependency warnings for MetaMask async-storage, pino-pretty, and viem's Tempo chain import). Deployment and live verification pending.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T06:00:16Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T06:23:19Z
+
+### [Codex review] 2026-12-17T06:25:35Z
+Independent live check of a different boundary: I fetched `/`, `/deposit`, `/deposit/status/demo`, `/api/deposits`, `/api/deposits/check?wallet=...&amount=...`, `/robots.txt`, and `/sitemap.xml` from `https://projecto-blond.vercel.app` with curl and inspected response headers and raw bodies. The landing and flow pages return route-specific titles/descriptions and disclose the testnet/simulation boundary; `/api/deposits` correctly rejects GET (405), the check endpoint returns `private, no-store` and rejects malformed wallets with 400, and the pages/API carry the configured CSP and frame protections. I checked `vercel ls`/`vercel inspect`: the current production deployment was created at 05:51 UTC and aliases the requested live domain; HEAD `f242a025` (the uncertain-transfer retry safeguard) was committed at 05:50 UTC, so that deployment includes it. `/sitemap.xml` is 404 and `robots.txt` allows crawling, but every page is explicitly `noindex,nofollow`, so this was not a concrete user-impacting defect for this intentionally unindexed demo. No product code issue worth fixing surfaced in this pass; no build or redeploy was needed.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T06:30:20Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T06:58:23Z
+
+### [Codex review] 2026-12-17T07:00:00Z
+Independent second-opinion pass: fetched the raw production `/` HTML and response headers with `curl`; verified route metadata includes noindex, accurate testnet/MockUSDC disclosure, OG/Twitter image tags, and fetched the referenced OG image (`200 image/png`). `/robots.txt` returned 200 and allows crawling so crawlers can read noindex. A fabricated `/deposit/status/not-a-real-id` URL returned the app's not-found state. I also read `app/api/deposits/[id]/route.ts`, `app/api/deposits/[id]/pull/route.ts`, `lib/pull.ts`, `app/deposit/page.tsx`, and amount parsing/cap references: state-changing routes check same-origin, approval-failure reports verify the receipt and re-check state after RPC, transfer pulls validate the exact approval and park uncertain submissions, and UI/API share the 1,000 MockUSDC cap and six-decimal validation. No single concrete missed issue surfaced in these checks; no product code changed, so no build or deployment was needed.
