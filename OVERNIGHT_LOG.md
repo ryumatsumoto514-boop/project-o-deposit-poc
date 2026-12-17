@@ -56414,3 +56414,12 @@ Independent second-opinion review found a same-amount retry dead end after verif
 Claude Code session not logged in / expired. Skipping this tick.
 
 Production verification for the 10:35 Codex review: commit `67b5a87` was pushed to `main`; Vercel deployment `dpl_3ewYbJCyw22RjxFXaDGwD89w9geA` reached READY and was aliased to `https://projecto-blond.vercel.app`. After deployment, `curl` returned HTTP 200 for the production landing page (raw HTML still includes MockUSDC disclosure and noindex) and HTTP 200 with `{"conflict":null}` and `private, no-store` for a valid `/api/deposits/check` request. The check is a deployment smoke test; it does not simulate an actual reverted-approval record on production.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T11:02:26Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T11:03:26Z
+
+### [Codex review] 2026-12-17T11:15:00Z
+Independent accessibility/markup pass: fetched the raw production HTML with `curl -sS -D ... -o ...` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, and `/deposit/status/demo`; every URL returned HTTP 200 with `lang="en"`, a route title/description, and `noindex,nofollow`. Inspected `app/layout.tsx`, `app/components/icons.tsx`, `app/components/AppHeader.tsx`, `app/login/page.tsx`, `app/deposit/confirm/page.tsx`, and the approve/status control markup. The observed buttons have visible names, decorative SVGs use `aria-hidden`, the clipboard control has an explicit accessible name and polite status region, and the root layout provides a skip link and JavaScript-disabled warning. This focused pass did not expose a concrete accessibility or raw-markup issue worth changing. No product code changed; no build or deployment was applicable.
