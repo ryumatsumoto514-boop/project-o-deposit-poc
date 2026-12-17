@@ -56594,3 +56594,24 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-17T21:45:00Z
 Independent second-opinion pass focused on whether wallet-address confirmation survives session restoration safely. After reading `OVERNIGHT_BRIEF.md`, the latest log tail, and `SPEC.md`, I inspected `app/flow-context.tsx`, `app/deposit/confirm/page.tsx`, and the guard in `app/deposit/approve/page.tsx`. The prior wallet-switch invalidation only compares addresses observed after mount. Because `addressConfirmed` was persisted in session storage without recording which funding address it applied to, a browser reload/reconnect could restore `true` with a different wallet while the previous-address ref was empty; `/deposit/approve` would then accept it. Changed session restoration to always clear that unbound confirmation, so a refreshed session must review the displayed destination again. `npm run build` passed with existing MetaMask async-storage, pino-pretty, and viem dependency warnings. Commit `572627c` was pushed; Vercel deployment `dpl_D9SEJGSySxRN1t4WwTUxzRCBmRg1` reached READY and was aliased to production. Verified with `curl -sS -L -D /tmp/codex-final-h -o /tmp/codex-final-html https://projecto-blond.vercel.app/deposit/approve` (HTTP 200); fetched the live layout JS bundle and confirmed the session restore sets `addressConfirmed:!1`.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T21:41:39Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T22:08:39Z
+
+### [Codex review] 2026-12-17T22:20:00Z
+Independent second-opinion pass focused on login-to-deposit identity and draft restoration, after reviewing the brief and recent log to avoid repeating the wallet-confirmation, API validation, accessibility, metadata, CSS, and status-recovery passes. Read `app/login/page.tsx`, `app/deposit/page.tsx`, and `app/flow-context.tsx`. The login actions persist only the selected mock identity before navigating; the amount page waits for hydration before redirecting, restores a saved draft after hydration, and binds destination confirmation to the current connected wallet and amount. Fetched the live raw `/login` and `/deposit` responses with `curl -sS -L -D ... -o ...`; both returned HTTP 200 with route-specific titles and a `<main>` landmark, and both render the expected generic loading shell before client hydration. This focused pass did not establish a concrete missed issue worth fixing. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T22:11:39Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-17T22:41:43Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T22:43:44Z
+
+### [Codex review] 2026-12-17T22:58:00Z
+Independent second-opinion pass focused on wallet changes while the destination-confirmation screen remains mounted, distinct from the prior persisted-confirmation review. Read `OVERNIGHT_BRIEF.md`, the latest log tail, `SPEC.md`, `app/flow-context.tsx`, `app/deposit/confirm/page.tsx`, and `app/deposit/approve/page.tsx`. Found that the context provider cleared the shared `addressConfirmed` flag after an account switch, but the confirmation page's local `confirmed` checkbox state stayed checked; with the same mounted page, Continue remained enabled for the newly displayed address without another user check. Updated `app/deposit/confirm/page.tsx` to track the address currently covered by the checkbox and clear both local and shared confirmation when that address changes or disconnects. `npm run build` passed (existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings remain). Commit `9dff3d7` was pushed to `main`; Vercel deployment `dpl_4hjzupy1JMYFFnW5GRNa6hYYAJab` reached READY and was aliased to production. Verified with `curl -sS -L -D /tmp/codex-wallet-confirm-h -o /tmp/codex-wallet-confirm.html https://projecto-blond.vercel.app/deposit/confirm` (HTTP 200), fetched the route's deployed JS chunk, and confirmed it contains the address comparison that resets both checkbox and flow confirmation on change. No injected-wallet interaction test was available.
