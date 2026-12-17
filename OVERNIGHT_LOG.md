@@ -56516,3 +56516,60 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-17T16:54:00Z
 Independent second-opinion check of duplicate reservation ordering: read `SPEC.md`, `lib/store.ts`, `lib/idempotency.ts`, and the full validation/creation path in `app/api/deposits/route.ts`; fetched `https://projecto-blond.vercel.app/api/deposits/check?wallet=0x0000000000000000000000000000000000000001&amount=1` with curl (HTTP 200, `private, no-store`, `{"conflict":null}`). I specifically considered whether concurrent identical create requests could both reserve a wallet/amount pair. The route's conflict check is after its asynchronous transaction/receipt RPC reads, and the final conflict check and `depositStore.create(record)` execute synchronously with no intervening `await`, so same-process requests cannot interleave across that section. Address matching is lowercased and amount matching is numeric, covering casing and trailing-zero variants. The remaining cross-instance race follows the already documented process-local store limitation; this pass did not identify a separate fixable defect. No product code changed; build and redeployment were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T17:08:36Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T17:28:36Z
+
+### [Codex review] 2026-12-17T17:45:00Z
+Independent second-opinion pass focused on production CSP/resource compatibility and the live flow copy, after reviewing the recent log to avoid repeating the prior metadata, accessibility, API validation, and CSS checks. Fetched raw production HTML with `curl` from `/`, `/deposit`, `/deposit/confirm`, and `/deposit/approve`; all returned HTTP 200 and had a route title, a `<main>` landmark, local assets, and no unexpected external page resources. Compared the live `Content-Security-Policy` response header with `next.config.mjs` and `lib/wagmiConfig.ts`: `connect-src` allows the configured Arbitrum Sepolia RPC origin and same-origin API calls; the injected wallet connector does not require a third-party page origin. Read `app/layout.tsx`, `app/components/FlowChrome.tsx`, `app/components/PipelineStepper.tsx`, `app/components/KolBanner.tsx`, and the deposit confirmation/success copy in `app/deposit/confirm/page.tsx` and `app/deposit/status/[id]/page.tsx`; the tested copy consistently identifies testnet transfers and simulated bridging/crediting. This focused pass did not surface a concrete missed defect worth changing. No product code changed, so build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T17:38:36Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T18:03:36Z
+
+### [Codex review] 2026-12-17T18:04:13Z
+Independent second-opinion pass focused on malformed JSON and amount syntax at the production API boundary, after reviewing the recent log to avoid repeating its prior markup, styling, accessibility, and API validation passes. Read `app/api/deposits/route.ts`, `app/api/deposits/check/route.ts`, and `app/api/deposits/[id]/route.ts`; the create route catches JSON parse errors, rejects non-object JSON, validates address/hash field shapes, and constrains amount syntax before any chain lookup or reservation. Checked live behavior with `curl`: same-origin `POST /api/deposits` with body `null` returned HTTP 400 `INVALID_REQUEST` (“Request body must be a JSON object”); malformed JSON `{` returned HTTP 400 `INVALID_REQUEST`; and `/api/deposits/check?...&amount=1e2` returned HTTP 400 because exponent notation is rejected. Responses included `Cache-Control: private, no-store`. This specific pass did not surface one concrete missed issue worth changing. No product code changed, so build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T18:08:36Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-17T18:38:37Z
+
+## Codex review tick: 2026-12-17T18:38:37Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+### [Codex review] 2026-12-17T18:46:00Z
+Independent second-opinion pass focused on production response headers and funding guidance. Read `OVERNIGHT_BRIEF.md` and the recent review entries, fetched raw production headers and HTML with `curl -sS -D ... -o ...` from `/`, `/login`, and `/deposit`, then compared the CSP and related headers against `next.config.mjs`, `app/layout.tsx`, and `lib/wagmiConfig.ts`. All three routes returned HTTP 200; the live CSP matches the configured Arbitrum Sepolia RPC origin and same-origin app API usage, and the security headers were present. Read the low-gas messaging in `app/deposit/approve/page.tsx` and checked the linked Alchemy faucet and the brief's Google Sepolia faucet with `curl -L` (both returned HTTP 200). The UI already flags that faucet eligibility may require a mainnet balance, so I could not establish that its guidance is misleading from these checks. No concrete missed issue worth changing surfaced in this focused pass. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T19:09:37Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T19:13:37Z
+
+### [Codex review] 2026-12-17T19:22:00Z
+Independent second-opinion pass after reviewing `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log entries to avoid repeating prior API validation, metadata, accessibility, referral, CSS-radius, and copy checks. I fetched the live raw responses with `curl -sS -L` for `/`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, `/robots.txt`, and `/sitemap.xml`: all app routes returned HTTP 200, `/robots.txt` returned `User-Agent: * Allow: /`, and `/sitemap.xml` returned 404. Because `app/layout.tsx` applies noindex metadata to the demo, the missing sitemap does not create a meaningful indexing gap. I also re-read `app/globals.css` and `tailwind.config.ts`, including the responsive component rules, color tokens, radii, and reduced-motion override; their surface, button, input, and semantic color values are internally consistent. This focused live-response/design-system pass did not establish one concrete missed issue worth changing. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T19:40:37Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T19:48:37Z
+
+### [Codex review] 2026-12-17T19:52:00Z
+Independent second-opinion pass focused on whether production's cached route HTML exposes flow state or contains a stale personalized view. Fetched `https://projecto-blond.vercel.app/deposit/confirm` directly with `curl -sS -L -D /tmp/codex-routes-h -o /tmp/codex-routes-body`; it returned HTTP 200 with `Cache-Control: public, max-age=0, must-revalidate`, `x-vercel-cache: HIT`, and `age: 16614`. Inspected the raw body: it contains route metadata and the generic hydration/loading `<main>`, but no user address, amount, or rendered confirmation state. Read `app/layout.tsx`, `app/deposit/confirm/page.tsx`, and `app/deposit/page.tsx` to verify personalized confirmation and amount UI are gated behind client-side session/wallet hydration; the amount route also has an explicit label, decimal input mode, and associated error text, while the confirmation checkbox is implicitly labeled by its wrapping `<label>`. The long-lived cached response is therefore only the non-personalized shell and did not reveal a concrete stale-data or privacy defect. No product code changed; no build, commit, push, or redeploy was applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T20:10:38Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T20:23:38Z
+
+### [Codex review] 2026-12-17T20:25:45Z
+Independent second-opinion review found a wallet-role edge case not covered by prior address-confirmation checks. Read `app/flow-context.tsx`, `app/deposit/confirm/page.tsx`, `app/deposit/approve/page.tsx`, and `lib/hyperliquidMock.ts`: the confirmed destination is derived from the connected funding wallet, but the previous invalidation only ran when the mock login identity itself was a wallet address. With email mock login, switching funding wallets could leave `addressConfirmed` true and let `/deposit/approve` continue for the new destination without confirming it. Fetched the live `/deposit/confirm` and `/deposit/approve` shells with `curl`; both returned HTTP 200. Updated `app/flow-context.tsx` to clear address confirmation whenever a previously connected funding address changes or disconnects, regardless of login identity. `npm run build` passed; it emitted the existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings. Pending production verification after commit/deploy.

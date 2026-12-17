@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useAccount } from "wagmi";
 
 // Ephemeral, client-only state carried between the routed steps of the
@@ -78,8 +78,18 @@ export function FlowProvider({ children }: { children: React.ReactNode }) {
   // Keep a wallet-based identity pinned to whichever wallet is actually
   // connected; re-confirming the destination address if it changes under them.
   const { address } = useAccount();
+  const previousAddress = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!hydrated || !address) return;
+    if (!hydrated) return;
+    // Destination accounts are derived from the funding wallet, even when
+    // the mock login identity is an email. A wallet switch must invalidate
+    // the confirmation in every login mode, or approval can skip the new
+    // destination review.
+    if (previousAddress.current && previousAddress.current.toLowerCase() !== address?.toLowerCase()) {
+      setState((s) => ({ ...s, addressConfirmed: false }));
+    }
+    previousAddress.current = address;
+    if (!address) return;
     setState((s) => {
       if (s.mockIdentity && s.mockIdentity.startsWith("0x") && s.mockIdentity.toLowerCase() !== address.toLowerCase()) {
         return { ...s, mockIdentity: address, addressConfirmed: false };
