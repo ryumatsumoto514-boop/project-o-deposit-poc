@@ -35,6 +35,13 @@ async function attemptPullOnce(deposit: DepositRecord): Promise<PullOutcome> {
   if (deposit.txHash) {
     return { ok: true, deposit }; // already pulled
   }
+  // A wallet RPC can time out after the node accepted transferFrom() but
+  // before it returned the hash. Retrying that submission could pull the
+  // same amount twice. Keep this case parked until an operator checks the
+  // relayer account's recent transactions.
+  if (deposit.failureReason?.startsWith("Transfer submission outcome is unknown.")) {
+    return { ok: false, reason: "RELAYER_FAILED", deposit };
+  }
   if (!deposit.approveTxHash) {
     return { ok: false, reason: "APPROVAL_MISSING", deposit };
   }
@@ -122,7 +129,7 @@ async function attemptPullOnce(deposit: DepositRecord): Promise<PullOutcome> {
       : {
           status: "STALLED_TIMEOUT",
           failureReason:
-            "Our deposit relayer hit an unexpected error trying to submit the transfer. We haven't confirmed the transfer outcome yet. Don't send another deposit. Keep this page open while we check and retry, and review your wallet history before trying again.",
+            "Transfer submission outcome is unknown. Our deposit relayer hit an error before it could confirm whether Arbitrum accepted the transfer. Don't send another deposit; this attempt needs a manual check of the relayer's transaction history before it can safely retry.",
         });
     return { ok: false, reason: "RELAYER_FAILED", deposit: updated };
   }
