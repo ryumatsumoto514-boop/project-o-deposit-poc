@@ -56489,3 +56489,30 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-17T15:13:00Z
 Independent visual-system pass, following the recent live markup/API reviews. Read `app/globals.css`, `tailwind.config.ts`, and `app/components/WalletRoles.tsx`; the shared card surfaces use `rounded-lg` and controls use `rounded-md`, while the wallet-role inset was the sole `rounded-xl` component surface in the app. The extra radius was visual drift with no distinct nesting treatment, so changed that one class to `rounded-lg`. Also inspected the compiled live CSS for `prefers-reduced-motion` and confirmed that motion accessibility handling was already present. `npm run build` passed (with the existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings). Commit `6ab66a4` was pushed to `main`; Vercel deployment `dpl_G5Se6VYR9rVyb4uvG8BPfedyZAuw` reached READY and was aliased to `https://projecto-blond.vercel.app`. Verified with `curl -sS -D /tmp/projecto-final.headers -o /tmp/projecto-final.html https://projecto-blond.vercel.app/deposit/confirm` (HTTP 200), then fetched the referenced route JS chunk and confirmed it contains the wallet-role markup with `rounded-lg` and no `rounded-xl`.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T15:36:34Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T15:43:35Z
+
+### [Codex review] 2026-12-17T15:55:00Z
+Independent evidence freshness pass: read `testnet-evidence.md` end-to-end, compared the documented MockUSDC address and chain with `lib/chain.ts`, and checked the README's testnet/mocked-boundary descriptions against those records. Fetched the current production landing page with `curl -sS -L -D /tmp/projecto-review.headers -o /tmp/projecto-review.html https://projecto-blond.vercel.app/` (HTTP 200, 22,165 bytes). I attempted to re-fetch the recorded transaction receipts from Arbitrum Sepolia RPC and the tx page from Arbiscan; this environment's requests were denied (RPC/Arbiscan HTTP 403; the legacy Arbiscan API returned its V1-deprecation response), so I could not independently revalidate historical receipts this cycle. The source and docs agree on the configured testnet contract and evidence scope, and this pass did not establish a concrete stale claim or fixable user-impacting issue. No product change; build and deployment were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T16:06:35Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T16:18:35Z
+
+### [Codex review] 2026-12-17T16:25:00Z
+Independent second-opinion pass focused on session restore and wallet/referral identity drift, after checking the latest log to avoid repeating its API, metadata, copy, accessibility, CSS, and evidence reviews. Read `SPEC.md`, `app/flow-context.tsx`, `app/components/CaptureKolRef.tsx`, and `app/components/WalletRoles.tsx`; the flow restores only typed session values, waits for hydration before applying URL referral precedence, and clears destination confirmation if the connected wallet identity changes. The role panel is present on the deposit, confirmation, approval, and status screens, and labels the simulated trading destination explicitly. Fetched the raw live landing response with `curl -LsS -D /tmp/codex-live-h -o /tmp/codex-live-html https://projecto-blond.vercel.app/`; it returned HTTP 200 and included the expected viewport and theme-color metadata. This focused pass did not reveal one concrete missed user-impacting issue worth fixing. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T16:37:35Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T16:53:35Z
+
+### [Codex review] 2026-12-17T16:54:00Z
+Independent second-opinion check of duplicate reservation ordering: read `SPEC.md`, `lib/store.ts`, `lib/idempotency.ts`, and the full validation/creation path in `app/api/deposits/route.ts`; fetched `https://projecto-blond.vercel.app/api/deposits/check?wallet=0x0000000000000000000000000000000000000001&amount=1` with curl (HTTP 200, `private, no-store`, `{"conflict":null}`). I specifically considered whether concurrent identical create requests could both reserve a wallet/amount pair. The route's conflict check is after its asynchronous transaction/receipt RPC reads, and the final conflict check and `depositStore.create(record)` execute synchronously with no intervening `await`, so same-process requests cannot interleave across that section. Address matching is lowercased and amount matching is numeric, covering casing and trailing-zero variants. The remaining cross-instance race follows the already documented process-local store limitation; this pass did not identify a separate fixable defect. No product code changed; build and redeployment were not applicable.
