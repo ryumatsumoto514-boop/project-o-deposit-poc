@@ -77,7 +77,14 @@ export const depositStore = {
         // Compare numerically, not as strings — "1.5" and "1.50" are the
         // same deposit amount and must not slip past duplicate blocking.
         Number(d.amount) === Number(amount) &&
-        d.status !== "CREDITED"
+        d.status !== "CREDITED" &&
+        // A reverted approval is verified on-chain before the API records
+        // this failure. No deposit transfer could have started, so it must
+        // not permanently reserve this wallet/amount pair.
+        !(
+          d.status === "STALLED_TIMEOUT" &&
+          d.failureReason?.startsWith("The approval transaction failed on-chain")
+        )
     );
   },
 };

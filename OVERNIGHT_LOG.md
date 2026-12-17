@@ -56373,3 +56373,39 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-17T08:10:00Z
 Independent second-opinion pass focused on product claims and the live-rendered flow, an area not covered by the immediately preceding reviews. Fetched the production landing page with `curl -LsS -D /tmp/projecto-home.headers -o /tmp/projecto-home.html https://projecto-blond.vercel.app/` and confirmed HTTP 200, testnet-only metadata/disclosures, and landing copy stating that Hyperliquid crediting is simulated. Fetched `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, and `/deposit/status/demo`; all returned HTTP 200 with route-specific titles/descriptions and `noindex,nofollow`. Read `SPEC.md`'s real-testnet-vs-mock boundary, `app/page.tsx`, `app/components/PipelineStepper.tsx`, `app/components/FlowChrome.tsx`, `app/components/WalletRoles.tsx`, `app/components/KolBanner.tsx`, and the success/exception copy in `app/deposit/status/[id]/page.tsx`. The pipeline's example hashes are labeled as examples; the status success state says “Simulated credit complete” and explicitly says no trading balance is credited; the destination is labeled simulated and warns not to send funds there; referral labels disclaim that they do not verify an endorsement. This pass found no concrete misleading claim or copy defect worth changing. No product code changed; build and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T08:31:24Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T08:43:24Z
+
+### [Codex review] 2026-12-17T08:45:00Z
+Independent second-opinion pass focused on live API behavior and CSS contrast, areas distinct from the preceding metadata, flow-copy, and token-consistency reviews. Fetched `https://projecto-blond.vercel.app/`, `/deposit`, and `/deposit/status/demo` with `curl`; all returned HTTP 200. The production landing response included the intended noindex directive; the previously noted absent canonical/`og:url` remains immaterial for this intentionally unindexed demo and was not treated as a new finding. A malformed wallet request to `/api/deposits/check?wallet=nope&amount=1` returned HTTP 400. Read `app/api/deposits/route.ts`, `app/api/deposits/[id]/route.ts`, and `app/api/gas/route.ts`, including request validation, approval calldata/receipt checks, same-origin checks, state re-read before failure updates, and read-only gas fallback. Re-read `app/globals.css` and `tailwind.config.ts`; the primary accent foreground/background and muted text combinations use readable high-contrast values, with severity colors kept distinct. No concrete missed issue worth changing surfaced in these checks. No product code changed; build, deploy, and live post-change verification were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T09:01:24Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T09:18:24Z
+
+### [Codex review] 2026-12-17T09:20:00Z
+Independent second-opinion review focused on the documentation-to-production boundary, distinct from the recent metadata, CSS, copy, and route-validation passes. Read `SPEC.md`, `README.md`, `testnet-evidence.md`, and `lib/chain.ts`; the documented deployment URL, Arbitrum Sepolia chain, self-deployed MockUSDC contract address, mock Hyperliquid boundary, and local-versus-production storage limitation match the current source and stated evidence. Fetched the raw live responses with `curl` from `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, `/api/deposits`, and `/api/gas`: all flow pages returned HTTP 200; unsupported `GET /api/deposits` returned 405; `/api/gas` returned a JSON gas quote. I found dated incident notes in the docs, but no current factual mismatch or user-impacting issue that justified a change. No product code changed; no build, commit, push, or redeploy was needed.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T09:31:25Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T09:53:25Z
+
+### [Codex review] 2026-12-17T09:55:00Z
+Independent second-opinion pass focused on status-page recovery and live cache behavior. Fetched the production landing page and `/deposit/status/not-a-real-id` with `curl -sS -D ... -o ...`; both returned HTTP 200, with the landing page served from Vercel cache and the status route returned `private, no-cache, no-store`. Read `app/deposit/status/[id]/page.tsx`, `app/api/deposits/[id]/reconcile/route.ts`, and `app/api/deposits/[id]/route.ts`: the client retries transient failures, tolerates three consecutive `404`s because per-instance memory can yield cold-instance misses, announces status changes accessibly, and only accepts a client-reported timeout after verifying a reverted approval receipt and rechecking state. This focused pass did not reveal a concrete missed defect worth changing. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T10:01:25Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T10:28:25Z
+
+### [Codex review] 2026-12-17T10:35:00Z
+Independent second-opinion review found a same-amount retry dead end after verified approval failure. I read `SPEC.md`, the recent review log, `app/api/deposits/[id]/route.ts`, `app/api/deposits/[id]/pull/route.ts`, `app/deposit/approve/page.tsx`, `app/deposit/status/[id]/page.tsx`, and `lib/store.ts`. The failure route verifies an approval receipt is reverted and records `STALLED_TIMEOUT` with the reason `The approval transaction failed on-chain...`; because `depositStore.findInFlightByWalletAndAmount` excluded only `CREDITED`, the status page's “Start another deposit” link could never make a same-wallet/same-amount retry succeed, despite no transfer having begun. Updated `lib/store.ts` to release the duplicate reservation only for this explicit verified failed-approval reason; unresolved transfer timeouts and other non-credited records remain protected. Live curl inspection also checked `/api/gas` (HTTP 200 with live RPC quote) and `/api/deposits/check` (HTTP 200, `private, no-store`, valid wallet/amount accepted). `npm run build` succeeded; it emitted existing MetaMask async-storage, pino-pretty, and viem Tempo critical-dependency warnings. Production deploy and post-deploy curl verification pending.
