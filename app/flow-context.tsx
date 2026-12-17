@@ -50,7 +50,10 @@ export function FlowProvider({ children }: { children: React.ReactNode }) {
           // and truthy strings must never count as address confirmation.
           mockIdentity: typeof saved?.mockIdentity === "string" ? saved.mockIdentity : null,
           draftAmount: typeof saved?.draftAmount === "string" ? saved.draftAmount : "",
-          addressConfirmed: saved?.addressConfirmed === true,
+          // Confirmation must be tied to the funding wallet that was shown.
+          // The stored value has no wallet identity, so it cannot safely be
+          // reused after a reload/reconnect may have selected another account.
+          addressConfirmed: false,
           // A malformed saved referral must not crash the disclosure formatter.
           kolRef: typeof saved?.kolRef === "string" ? saved.kolRef : null,
         });
