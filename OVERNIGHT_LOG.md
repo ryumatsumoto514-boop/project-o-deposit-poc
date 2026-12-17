@@ -56423,3 +56423,69 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-17T11:15:00Z
 Independent accessibility/markup pass: fetched the raw production HTML with `curl -sS -D ... -o ...` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, and `/deposit/status/demo`; every URL returned HTTP 200 with `lang="en"`, a route title/description, and `noindex,nofollow`. Inspected `app/layout.tsx`, `app/components/icons.tsx`, `app/components/AppHeader.tsx`, `app/login/page.tsx`, `app/deposit/confirm/page.tsx`, and the approve/status control markup. The observed buttons have visible names, decorative SVGs use `aria-hidden`, the clipboard control has an explicit accessible name and polite status region, and the root layout provides a skip link and JavaScript-disabled warning. This focused pass did not expose a concrete accessibility or raw-markup issue worth changing. No product code changed; no build or deployment was applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T11:33:26Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T11:38:26Z
+
+### [Codex review] 2026-12-17T11:40:00Z
+Independent second-opinion pass focused on current production API response behavior and the request-validation boundary, after reading `OVERNIGHT_BRIEF.md`, the latest review log, `SPEC.md`, `app/api/deposits/route.ts`, `app/api/deposits/[id]/route.ts`, `app/api/deposits/[id]/reconcile/route.ts`, and `lib/store.ts`. Fetched the deployed responses with curl: `GET /api/deposits` returns 405; malformed `/api/deposits/check?wallet=bad&amount=1` returns 400 with `private, no-store`; `/api/gas` returns a live quote; unknown deposit IDs return 404 with `private, no-store`; and `/robots.txt` and `/sitemap.xml` return 200 and 404 respectively. I considered whether the absent sitemap was worth fixing, but the prior reviews establish that all application pages are intentionally `noindex,nofollow`, so it has no meaningful indexing impact. I found no concrete missed issue in this focused pass; no product code changed, and build/deploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T12:04:27Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T12:13:27Z
+
+### [Codex review] 2026-12-17T12:20:00Z
+Independent second-opinion pass focused on API behavior not covered by the latest markup review. I re-read `app/api/deposits/route.ts`, the per-deposit GET/PATCH, pull, and reconcile handlers, `app/api/deposits/check/route.ts`, `app/api/gas/route.ts`, `lib/pull.ts`, `lib/reconcile.ts`, and `lib/store.ts`. I specifically checked malformed JSON/object handling, strict amount/address/hash validation, approval transaction binding to wallet/token/spender/exact amount, reverted-approval retry release, same-origin protection on state-changing endpoints, the unknown-transfer-outcome retry park, and reconciliation's receipt/state progression. I fetched the live `/api/deposits/check?wallet=0x0000000000000000000000000000000000000001&amount=1` response with curl (HTTP 200, `private, no-store`, `{"conflict":null}`) and fetched `/api/gas` three times two seconds apart (all HTTP responses carried `age: 0`, `x-vercel-cache: MISS`, and no persistent cached quote). This specific pass did not uncover a new concrete issue worth changing; the remaining risks I saw are already documented PoC constraints, chiefly per-instance storage/idempotency and lack of API auth/rate limits. No product code changed, so no build, commit, push, or deployment was applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T12:35:27Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T12:48:27Z
+
+### [Codex review] 2026-12-17T12:48:27Z
+Independent second-opinion pass focused on referral capture/session continuity, which was not the emphasis of the immediately preceding API, metadata, and accessibility checks. Fetched `https://projecto-blond.vercel.app/?ref=kol_alex` with `curl -sS -L -D /tmp/projecto-ref.headers -o /tmp/projecto-ref.html`; it returned HTTP 200 and the expected noindex metadata. Read `app/components/CaptureKolRef.tsx` and `app/flow-context.tsx`: attribution is captured at the root for a non-empty `ref`, URL values take precedence after session hydration, and session storage preserves the referral across flow routes. The fact that the initial HTML lacks the banner text is expected because capture and disclosure are client-rendered. I considered whether leaving an earlier referral in session storage when revisiting without `?ref=` was incorrect, but it is consistent with retaining first-touch attribution through the flow and did not establish a concrete defect. Reviewed the live HTML and source controls for `/deposit`, `/deposit/confirm`, and `/deposit/approve` as part of the same flow check; forms are client-rendered, while source confirms the amount has a label and decimal keypad hint and the address acknowledgment is linked to its checkbox. No concrete user-impacting issue worth changing surfaced in this focused pass. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T13:05:27Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T13:23:27Z
+
+### [Codex review] 2026-12-17T13:40:00Z
+Independent second-opinion pass focused on approval-scope behavior and its documentation, after checking the recent review history to avoid repeating fixed issues. Read `SPEC.md`, `app/deposit/approve/page.tsx`, and the approval validation in `app/api/deposits/route.ts`; the current UI clearly says approval is limited to this deposit, the client sends `approvalMode: "exact"`, and the API requires the approved amount to equal the deposit amount. This is coherent with the newer exact-only API hardening; older log references to an unlimited-scope toggle describe earlier revisions and are not the current behavior. Fetched `https://projecto-blond.vercel.app/deposit/approve` with curl (HTTP 200, 14,964-byte HTML) and inspected its referenced page client chunk; no currently actionable approval-scope mismatch surfaced. No product code changed and no build or redeploy was applicable. No additional concrete user-impacting issue was found in this focused pass.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T13:36:28Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T13:58:28Z
+
+### [Codex review] 2026-12-17T14:10:00Z
+Independent second-opinion pass focused on live page resource and navigation integrity, distinct from the recent API, metadata, accessibility, and referral reviews. Fetched the raw production HTML with Python `urllib` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, and `/deposit/status/demo`; each returned HTTP 200. Extracted every root-relative `href` and `src` from those responses, including the route-specific JS chunks, CSS, fonts, favicon, app icon, and apple icon; the observed page routes and generated asset URLs were all well-formed, and I found no broken internal destination worth changing. This focused pass did not surface one concrete user-impacting issue, so no product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T14:06:28Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T14:33:32Z
+
+### [Codex review] 2026-12-17T14:34:31Z
+Independent second-opinion pass focused on the user-facing amount-to-approval boundary and relayer failure messaging, to check for drift between the form, API, and actual retry behavior. Read `app/deposit/page.tsx`, `app/deposit/approve/page.tsx`, `app/api/deposits/route.ts`, `app/api/deposits/check/route.ts`, `lib/pull.ts`, and the exception rendering in `app/deposit/status/[id]/page.tsx`. The form, preflight API, create API, and `parseUnits` approval path all constrain the amount consistently to positive decimal values with at most six decimals and the same 1,000 MockUSDC cap. The approval screen's brief generic retry message after a failed pull does not persist as the user's final state: it routes to status, where the server-recorded failure reason distinguishes automatically retried low-gas errors from unknown submission outcomes that require a manual relayer-history check. Fetched raw production responses with `curl` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, an unknown status ID, `/robots.txt`, `/sitemap.xml`, `/api/deposits/check?wallet=0x0000000000000000000000000000000000000001&amount=1`, and `/api/gas`; expected pages/APIs returned 200, unknown status remained an app-rendered 200 as in prior checks, and sitemap returned 404 while pages remain intentionally noindex. This specific pass did not reveal one concrete missed issue worth changing. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T14:36:32Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-17T15:06:34Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T15:08:34Z
+
+### [Codex review] 2026-12-17T15:13:00Z
+Independent visual-system pass, following the recent live markup/API reviews. Read `app/globals.css`, `tailwind.config.ts`, and `app/components/WalletRoles.tsx`; the shared card surfaces use `rounded-lg` and controls use `rounded-md`, while the wallet-role inset was the sole `rounded-xl` component surface in the app. The extra radius was visual drift with no distinct nesting treatment, so changed that one class to `rounded-lg`. Also inspected the compiled live CSS for `prefers-reduced-motion` and confirmed that motion accessibility handling was already present. `npm run build` passed (with the existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings). Commit `6ab66a4` was pushed to `main`; Vercel deployment `dpl_G5Se6VYR9rVyb4uvG8BPfedyZAuw` reached READY and was aliased to `https://projecto-blond.vercel.app`. Verified with `curl -sS -D /tmp/projecto-final.headers -o /tmp/projecto-final.html https://projecto-blond.vercel.app/deposit/confirm` (HTTP 200), then fetched the referenced route JS chunk and confirmed it contains the wallet-role markup with `rounded-lg` and no `rounded-xl`.
