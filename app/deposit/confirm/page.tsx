@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAccount } from "wagmi";
 import { useFlow } from "../../flow-context";
@@ -18,9 +18,20 @@ export default function DepositConfirmPage() {
   const { mockIdentity, draftAmount, setAddressConfirmed, hydrated } = useFlow();
   const { address, status: accountStatus } = useAccount();
   const [confirmed, setConfirmed] = useState(false);
+  const confirmedAddress = useRef<string | undefined>(undefined);
   const [copied, setCopied] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const walletSettling = accountStatus === "connecting" || accountStatus === "reconnecting";
+
+  useEffect(() => {
+    // The checkbox is local UI state, so clearing the shared flow flag on an
+    // account switch is not enough: require a fresh check for the new address.
+    if (confirmedAddress.current && confirmedAddress.current.toLowerCase() !== address?.toLowerCase()) {
+      setConfirmed(false);
+      setAddressConfirmed(false);
+    }
+    confirmedAddress.current = address;
+  }, [address, setAddressConfirmed]);
 
   async function handleCopyAddress() {
     setCopyStatus("");
