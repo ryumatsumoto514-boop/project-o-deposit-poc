@@ -207,13 +207,17 @@ mocked Hyperliquid balance agree.
   performed by a human and is recommended before relying on this as final
   proof of the UI's wallet-signing path.
 - **Single relayer wallet, without a serialized submission queue.**
-  Reconciliation automatically retries a pull while no transfer hash is
-  recorded and an approval hash is present; the pull API can also trigger
-  an attempt. These paths have no shared lock to serialize concurrent
-  submissions, and nonce management relies on viem defaults. Automatic
-  retry is not an exactly-once transfer guarantee. A proper relayer service
-  with durable submission tracking, concurrency control, monitoring, and
-  alerting is needed before trusting this pattern with real user funds.
+  Reconciliation retries a pull after a known relayer gas failure while no
+  transfer hash is recorded and an approval hash is present; the pull API
+  can also trigger an attempt. A process-local lock prevents overlapping
+  submissions for the same deposit within one running instance, but it does
+  not coordinate separate serverless instances. If submission returns an
+  error with an unknown on-chain outcome, the record is parked for a manual
+  transaction-history check instead of being retried automatically. Nonce
+  management relies on viem defaults, so this is not an exactly-once
+  transfer guarantee. A proper relayer service with durable submission
+  tracking, cross-instance concurrency control, monitoring, and alerting is
+  needed before trusting this pattern with real user funds.
 - **No rate limiting or auth on the API routes.** Anyone who can reach the
   deployed app can call the deposit APIs directly.
 - **Demo deposit cap** of 1000 MockUSDC in the UI, arbitrary, just to keep test

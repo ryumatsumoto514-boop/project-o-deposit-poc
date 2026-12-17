@@ -56352,3 +56352,15 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-17T07:00:00Z
 Independent second-opinion pass: fetched the raw production `/` HTML and response headers with `curl`; verified route metadata includes noindex, accurate testnet/MockUSDC disclosure, OG/Twitter image tags, and fetched the referenced OG image (`200 image/png`). `/robots.txt` returned 200 and allows crawling so crawlers can read noindex. A fabricated `/deposit/status/not-a-real-id` URL returned the app's not-found state. I also read `app/api/deposits/[id]/route.ts`, `app/api/deposits/[id]/pull/route.ts`, `lib/pull.ts`, `app/deposit/page.tsx`, and amount parsing/cap references: state-changing routes check same-origin, approval-failure reports verify the receipt and re-check state after RPC, transfer pulls validate the exact approval and park uncertain submissions, and UI/API share the 1,000 MockUSDC cap and six-decimal validation. No single concrete missed issue surfaced in these checks; no product code changed, so no build or deployment was needed.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T07:00:23Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-17T07:31:23Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T07:33:23Z
+
+### [Codex review] 2026-12-17T07:35:00Z
+Independent second-opinion review: read `README.md`'s known-limitations section and compared its relayer description with current `lib/pull.ts`. The README incorrectly said pulls had no shared lock and described automatic retry whenever a transfer hash was absent. Current code has a process-local `inFlightPulls` lock, retries known insufficient-gas failures, and parks unknown submission outcomes for manual transaction-history review (`attemptPullOnce` guard and error handling). Fetched `https://projecto-blond.vercel.app/` with `curl -LsS -D ... -o ...` and confirmed HTTP 200 and the expected live page markers; no live product code change was needed. Updated the README limitation to describe those actual retry and locking boundaries and retained the cross-instance limitation. This is documentation-only; build and redeploy were not applicable. Verification: compared the revised text against `lib/pull.ts` and inspected the production landing response. Commit/push follow.
