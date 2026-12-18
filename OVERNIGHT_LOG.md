@@ -56615,3 +56615,96 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-17T22:58:00Z
 Independent second-opinion pass focused on wallet changes while the destination-confirmation screen remains mounted, distinct from the prior persisted-confirmation review. Read `OVERNIGHT_BRIEF.md`, the latest log tail, `SPEC.md`, `app/flow-context.tsx`, `app/deposit/confirm/page.tsx`, and `app/deposit/approve/page.tsx`. Found that the context provider cleared the shared `addressConfirmed` flag after an account switch, but the confirmation page's local `confirmed` checkbox state stayed checked; with the same mounted page, Continue remained enabled for the newly displayed address without another user check. Updated `app/deposit/confirm/page.tsx` to track the address currently covered by the checkbox and clear both local and shared confirmation when that address changes or disconnects. `npm run build` passed (existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings remain). Commit `9dff3d7` was pushed to `main`; Vercel deployment `dpl_4hjzupy1JMYFFnW5GRNa6hYYAJab` reached READY and was aliased to production. Verified with `curl -sS -L -D /tmp/codex-wallet-confirm-h -o /tmp/codex-wallet-confirm.html https://projecto-blond.vercel.app/deposit/confirm` (HTTP 200), fetched the route's deployed JS chunk, and confirmed it contains the address comparison that resets both checkbox and flow confirmation on change. No injected-wallet interaction test was available.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T23:11:44Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T23:18:44Z
+
+### [Codex review] 2026-12-17T23:19:00Z
+Independent second-opinion pass focused on the approval-to-relayer boundary, an area less covered by the recent UI and input-validation reviews. Read `SPEC.md`, `app/api/deposits/route.ts`, `app/api/deposits/[id]/pull/route.ts`, `lib/pull.ts`, `lib/store.ts`, and `lib/idempotency.ts`. The create route checks approval calldata against the user wallet, token, spender, and exact amount; pull rechecks a successful receipt and all those fields before calling `transferFrom`, and concurrent pull attempts are coalesced per deposit in-process. Then fetched the live raw routes with curl: `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, `/api/gas`, and `/robots.txt` each returned HTTP 200. I did not find a distinct concrete bug in this focused pass. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-17T23:42:45Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-17T23:53:45Z
+
+### [Codex review] 2026-12-17T23:55:00Z
+Independent second-opinion cross-check of the README and testnet evidence against the current live app. Read `SPEC.md`, `README.md`, and all of `testnet-evidence.md`; verified the configured MockUSDC address in `lib/chain.ts` matches the README/evidence, and that the documented deployment URL is currently reachable. Fetched production responses with curl for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, `/api/gas`, `/robots.txt`, and `/sitemap.xml`: all app/API/robots routes returned HTTP 200, while `/sitemap.xml` returned 404. The absent sitemap was not a concrete gap for this PoC: the app is a noindex demo, and its required user-facing flow routes are live. The README accurately labels the token as self-deployed MockUSDC, the Hyperliquid credit check as mocked, and the Vercel store/duplicate-blocking limitations; the evidence labels the recorded real transactions and local API exercise. This focused pass found no distinct, fixable discrepancy. No product code changed; no build, commit, push, or redeploy was applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T00:12:45Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T00:28:45Z
+
+### [Codex review] 2026-12-18 — Independent production markup and interaction audit; no new fix
+Read `OVERNIGHT_BRIEF.md`, the latest review entries, and `SPEC.md` before this pass. To check a fresh slice beyond earlier source-only accessibility reviews, fetched the live `/` and `/deposit/approve` HTML with `curl -sS -L -D ... -o ...`; both returned HTTP 200 with the expected production security headers. Read the matching source in `app/layout.tsx`, `app/deposit/confirm/page.tsx`, `app/deposit/approve/page.tsx`, and `app/login/page.tsx`, and searched `app/**/*.tsx` for buttons, SVGs, images, and accessible names. The decorative SVGs are hidden from assistive technology, the copy icon action has an explicit label and live result announcement, and visible sign-in/approval actions have text names. Checked `app/globals.css` and `tailwind.config.ts` for token drift: shared cards use `rounded-lg`, controls use `rounded-md`, brand turquoise and warning amber are kept distinct, and reduced-motion handling is present. The live responses and source did not reveal a specific missed, user-impacting defect that I could substantiate and fix. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T00:42:45Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T01:03:46Z
+
+### [Codex review] 2026-12-18 — independent live cache and telemetry check; no new fix
+Read the latest review entries and `SPEC.md`, then fetched raw production responses with `curl -sS -L -D ... -o ...` for `/`, `/api/gas`, and `/deposit/status/demo`. The homepage returned HTTP 200 with the configured security headers; `/api/gas` returned HTTP 200 JSON (`{"gwei":0.02004}`) with `x-vercel-cache: MISS`, consistent with a live RPC read rather than a frozen cached value; the status page returned HTTP 200 with `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate` and `noindex,nofollow`. Read `app/api/gas/route.ts`, `app/components/AppHeader.tsx`, `lib/store.ts`, and `next.config.mjs`: gas polling pauses while the tab is hidden and renders an explicit unavailable state on failures, deposit status pages are non-cacheable, and the process-local/`/tmp` store limitation is explicitly documented in source and README. This focused pass did not establish a new, fixable defect. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T01:12:46Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T01:38:46Z
+
+### [Codex review] 2026-12-18 — API amount-boundary and raw-response check; no new fix
+Read `OVERNIGHT_BRIEF.md` and the recent review tail first. Focused this independent pass on amount parsing across `app/api/deposits/route.ts`, `app/api/deposits/check/route.ts`, and `lib/constants.ts`, checking how accepted decimal strings flow into `parseUnits` and duplicate matching in `lib/store.ts`. Fetched the production homepage raw HTML and inspected its title, description, noindex directive, Open Graph/Twitter tags, and `<main>` landmark. Also fetched the live preflight endpoint with `curl` using `amount=.000001`; it returned HTTP 200 JSON with `Cache-Control: private, no-store`, confirming that the smallest positive six-decimal amount is accepted consistently. Fetched a nonexistent route to check the raw 404 response; it returned HTTP 404 with the app's titled, landmarked not-found page. The API's decimal regex, positive/finite check, 1,000 MockUSDC cap, and six-decimal `parseUnits` conversion are consistent for the inspected boundary cases. No concrete missed issue worth fixing surfaced. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T01:42:46Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-18T02:12:47Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T02:13:47Z
+
+### [Codex review] 2026-12-18 — independent cross-origin mutation check; no new fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the latest review tail. To inspect a distinct API abuse path, read `app/api/deposits/route.ts`, `app/api/deposits/[id]/pull/route.ts`, `app/api/deposits/[id]/reconcile/route.ts`, and `app/api/deposits/[id]/route.ts`. Each state-changing handler rejects a missing or mismatched `Origin` before creating a reservation, triggering a relayer transfer/reconcile, or changing status. Then fetched the production homepage with `curl -sS -L` and sent a raw POST without an `Origin` header to `https://projecto-blond.vercel.app/api/deposits`; production returned HTTP 403 `{"error":"INVALID_ORIGIN"}` with `Cache-Control: private, no-store`, confirming the guard is deployed. This pass did not find a distinct missed issue worth changing. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T02:42:47Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T02:48:47Z
+
+### [Codex review] 2026-12-18 02:49 UTC — direct deep-link and recovery-path check; no new fix
+Read `OVERNIGHT_BRIEF.md`, the recent `OVERNIGHT_LOG.md` tail, and `SPEC.md` first. Fetched raw production HTML with `curl -sS -L` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/not-a-real-id`, and `/deposit/status/demo`; every route returned HTTP 200 and HTML, including the direct status deep links. Then read the nested flow layouts, `app/deposit/status/[id]/page.tsx`, `app/flow-context.tsx`, and the confirmation/approval route guards. The status screen deliberately tolerates up to two transient missing-record responses before showing not-found, which matches the documented per-instance store behavior; the flow guards route an unhydrated/missing confirmation back through the relevant step. This pass did not substantiate one distinct missed defect that warrants a code change. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T03:12:47Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T03:23:48Z
+
+### [Codex review] 2026-12-18 — duplicate identity casing review; no new fix
+Read `OVERNIGHT_BRIEF.md`, the latest review entries, and `SPEC.md`, then focused on whether case variants of the same Ethereum address or equivalent decimal spellings can bypass duplicate-deposit protection. Read `app/api/deposits/check/route.ts`, `app/api/deposits/route.ts`, `lib/idempotency.ts`, `lib/store.ts`, and the preflight call in `app/deposit/approve/page.tsx`. The store compares wallet addresses case-insensitively and amounts numerically, so checksum/lowercase variants and values such as `1.5`/`1.50` resolve to the same in-flight deposit; both API paths validate address syntax and amount precision before lookup. Fetched production `/api/deposits/check` with no query parameters using `curl -sS -L -D -`; it returned HTTP 400 `MISSING_PARAMS` with `Cache-Control: private, no-store`. Also fetched `/deposit/status/demo` (HTTP 200, private/no-store) and `/api/deposits` with GET (HTTP 405). This focused pass did not substantiate a distinct missed defect. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T03:43:48Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T03:58:48Z
+
+### [Codex review] 2026-12-18 — independent route-link and deep-link contract check; no new fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail first. Took a fresh route-integrity slice: searched every `router.push`, `router.replace`, `href`, and browser navigation in `app/**/*.tsx`, compared the referenced app paths with the actual `app/` route files, and read `app/components/CaptureKolRef.tsx`, `app/flow-context.tsx`, `app/login/page.tsx`, `app/deposit/page.tsx`, and `app/page.tsx` to follow the landing/referral → login → amount transition. Fetched the raw production deep-link response with `curl -sS -L -D /tmp/codex-independent-h -o /tmp/codex-independent-body 'https://projecto-blond.vercel.app/login?ref=kol_alex'`; it returned HTTP 200 with the sign-in title, description, and `<main id="main-content">` landmark. Every app-internal navigation target found maps to an existing route (the status target is the implemented dynamic `/deposit/status/[id]` route); the root-level referral capture is mounted across routes and applies the URL referral after session restoration, so the tested deep link is covered. This specific route-contract pass did not establish a concrete missed defect worth changing. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T04:14:48Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T04:33:48Z
+
+### [Codex review] 2026-12-18 04:37 UTC — narrowed automatic-retry promise
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail before the independent copy/recovery pass. Inspected the `/pull` failure handling in `app/deposit/approve/page.tsx`, the `attemptPullOnce()` safety guard and failure classification in `lib/pull.ts`, and the retry path in `lib/reconcile.ts`. Found that the approval screen promised automatic retries for every failed `/pull`, while an unknown transfer-submission outcome is deliberately parked by `lib/pull.ts` and skipped by reconciliation to avoid accidentally sending `transferFrom()` twice. Updated the message to say the status tracker retries when safe and pauses for a manual check if the submission outcome is unclear. `npm run build` passed; existing MetaMask async-storage, pino-pretty, and viem dependency warnings remain. Commit `4bc67b9` was pushed to `main`; Vercel deployment `dpl_FnfycVwnAdZUGvVi4jWYPzPNKzFV` reached READY and was aliased to production. Verified with `curl -sS -L -D /tmp/codex-retry-live-h -o /tmp/codex-retry-live-html https://projecto-blond.vercel.app/deposit/approve` (HTTP 200), then fetched the referenced live JS chunk and confirmed it contains the new safe-retry copy and no longer contains “keep retrying automatically.”
