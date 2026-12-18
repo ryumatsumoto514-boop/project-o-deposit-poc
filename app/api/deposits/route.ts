@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { decodeFunctionData, parseUnits } from "viem";
+import { decodeFunctionData, parseUnits, maxUint256 } from "viem";
 import { CHAIN, DEPOSIT_ADDRESS, ERC20_ABI, publicClient, USDC_ADDRESS, USDC_DECIMALS } from "@/lib/chain";
 import { depositStore } from "@/lib/store";
 import { findConflictingInFlightDeposit } from "@/lib/idempotency";
@@ -146,9 +146,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (body.approvalMode !== "exact") {
+  if (body.approvalMode !== "exact" && body.approvalMode !== "unlimited") {
     return privateJson(
-      { error: "INVALID_REQUEST", message: "Only exact-amount approvals are supported." },
+      { error: "INVALID_REQUEST", message: "approvalMode must be exact or unlimited." },
       { status: 400 }
     );
   }
@@ -176,7 +176,9 @@ export async function POST(req: NextRequest) {
     const approval = decodeFunctionData({ abi: ERC20_ABI, data: approvalTx.input });
     const requestedAmount = parseUnits(body.amount, USDC_DECIMALS);
     const approvedAmount = approval.args[1];
-    const amountMatches = approvedAmount === requestedAmount;
+    const amountMatches = body.approvalMode === "exact"
+      ? approvedAmount === requestedAmount
+      : approvedAmount === maxUint256;
     if (
       approvalTx.from.toLowerCase() !== body.userWallet.toLowerCase() ||
       approvalTx.to?.toLowerCase() !== USDC_ADDRESS.toLowerCase() ||

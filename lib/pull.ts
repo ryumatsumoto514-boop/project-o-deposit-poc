@@ -1,4 +1,4 @@
-import { decodeFunctionData } from "viem";
+import { decodeFunctionData, maxUint256 } from "viem";
 import { ARBISCAN_SEPOLIA_TX_URL, DEPOSIT_ADDRESS, ERC20_ABI, publicClient, USDC_ADDRESS } from "./chain";
 import { pullDeposit } from "./relayer";
 import { depositStore } from "./store";
@@ -80,8 +80,9 @@ async function attemptPullOnce(deposit: DepositRecord): Promise<PullOutcome> {
     const expectedAmount = BigInt(deposit.amountRaw);
     // Keep the execution path strict too: a stored legacy record must never
     // turn a reusable allowance into permission to pull more than this deposit.
-    const amountMatches = deposit.approvalMode === "exact" &&
-      approvedAmount === expectedAmount;
+    const amountMatches = deposit.approvalMode === "exact"
+      ? approvedAmount === expectedAmount
+      : deposit.approvalMode === "unlimited" && approvedAmount === maxUint256;
     if (
       approveTx.from.toLowerCase() !== deposit.userWallet.toLowerCase() ||
       approveTx.to?.toLowerCase() !== USDC_ADDRESS.toLowerCase() ||

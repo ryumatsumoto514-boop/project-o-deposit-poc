@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAccount, useBalance, useSwitchChain } from "wagmi";
 import { writeContract, waitForTransactionReceipt } from "wagmi/actions";
-import { parseUnits, formatEther, parseEther } from "viem";
+import { parseUnits, formatEther, parseEther, maxUint256 } from "viem";
 import { useFlow } from "../../flow-context";
 import { KolBanner } from "../../components/KolBanner";
 import { WalletRoles } from "../../components/WalletRoles";
@@ -57,6 +57,7 @@ export default function DepositApprovePage() {
   const [blockedDeposit, setBlockedDeposit] = useState<DepositRecord | null>(null);
   const [untrackedApprovalTxHash, setUntrackedApprovalTxHash] = useState<string | null>(null);
   const [orphanedDepositId, setOrphanedDepositId] = useState<string | null>(null);
+  const [approvalMode, setApprovalMode] = useState<"exact" | "unlimited">("exact");
 
   useEffect(() => {
     if (!hydrated || walletSettling) return;
@@ -112,6 +113,7 @@ export default function DepositApprovePage() {
       }
 
       const amountRaw = parseUnits(draftAmount, USDC_DECIMALS);
+      const approvedAmount = approvalMode === "exact" ? amountRaw : maxUint256;
 
       setStep("awaiting-signature");
       const approveTxHash = await writeContract(wagmiConfig, {
@@ -122,7 +124,7 @@ export default function DepositApprovePage() {
         address: USDC_ADDRESS,
         abi: ERC20_ABI,
         functionName: "approve",
-        args: [DEPOSIT_ADDRESS, amountRaw],
+        args: [DEPOSIT_ADDRESS, approvedAmount],
       });
 
       const createPayload = JSON.stringify({
@@ -133,7 +135,7 @@ export default function DepositApprovePage() {
         amountRaw: amountRaw.toString(),
         sourceChainId: CHAIN.id,
         kolRef,
-        approvalMode: "exact",
+        approvalMode,
         approveTxHash,
       });
       let createRes: Response | null = null;
@@ -364,10 +366,17 @@ export default function DepositApprovePage() {
 
       <div className="card text-sm text-slate-300">
         <span className="label-caps">Approval scope</span>
-        <p className="mt-2">
-          This approval is limited to {draftAmount} MockUSDC for this deposit.
-          Future deposits require a new wallet approval.
-        </p>
+        <fieldset disabled={isBusy} className="mt-3 space-y-3 disabled:opacity-70">
+          <legend className="sr-only">Choose how much MockUSDC the app can spend</legend>
+          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-white/10 p-3">
+            <input type="radio" name="approval-scope" value="exact" checked={approvalMode === "exact"} onChange={() => setApprovalMode("exact")} className="mt-1 accent-cyan-400" />
+            <span><strong className="text-slate-100">Approve this amount only (recommended)</strong><br />Limited to {draftAmount} MockUSDC for this deposit. Future deposits require a new wallet approval.</span>
+          </label>
+          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-amber-400/30 bg-amber-400/5 p-3">
+            <input type="radio" name="approval-scope" value="unlimited" checked={approvalMode === "unlimited"} onChange={() => setApprovalMode("unlimited")} className="mt-1 accent-amber-400" />
+            <span><strong className="text-amber-200">Approve for future deposits too (higher risk)</strong><br />This lets the app spend MockUSDC from this wallet in the future without asking again. You can revoke this allowance in your wallet.</span>
+          </label>
+        </fieldset>
       </div>
 
       {errorMessage && (

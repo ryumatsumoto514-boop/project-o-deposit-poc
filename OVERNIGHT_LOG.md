@@ -56927,3 +56927,51 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-18 — visible keyboard focus for links
 Read `OVERNIGHT_BRIEF.md`, the recent `OVERNIGHT_LOG.md` tail, and `SPEC.md` before review. Fetched production HTML with `curl` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, and `/deposit/status/demo` (all HTTP 200), then inspected the route markup and shared anchor styles in `app/globals.css`. The project defines a visible `focus-visible` ring for `.btn` controls, but its global `a` rule only changed link colors; Tailwind Preflight leaves unfocused links with a transparent outline, so keyboard focus on the home and explorer links was not visible. Added a rounded turquoise `focus-visible` ring to the shared anchor rule in `app/globals.css`. `npm run build` passed; it retained the pre-existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings. Commit `81d7182` was pushed to `main`; production deployment `dpl_58Pb5nPGpkckFm6ywdcpdGfyjF9X` reached READY and was aliased to `https://projecto-blond.vercel.app`. Verified the live home route returned HTTP 200 and its linked CSS chunk contains `a:focus-visible` with the turquoise 4px ring. This makes keyboard focus visible in CSS; no browser automation was run.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T18:17:16Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T18:34:16Z
+
+### [Codex review] 2026-12-18 — production security headers and noindex crawlability; no new fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the latest review tail before this pass. To check a production configuration seam not covered by the recent UI and metadata reviews, fetched response headers with `curl -sS -L -D - -o /dev/null` for `/`, `/deposit`, `/api/gas`, `/api/deposits/check?wallet=not-an-address&amount=1`, and `/robots.txt` on `https://projecto-blond.vercel.app`; then compared them with `next.config.mjs`, `app/robots.ts`, and `app/layout.tsx`. Production consistently returned CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, HSTS, and restrictive Permissions/Referrer policies. Error API responses were `private, no-store`; robots was HTTP 200 and allows crawling so crawlers can see the site's `noindex,nofollow` metadata. I found no distinct fixable configuration issue in this focused check. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T18:48:16Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T19:09:17Z
+
+### [Codex review] 2026-12-18 19:10 UTC — referral-input boundary and live-route spot check; no new fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the latest `OVERNIGHT_LOG.md` tail before this independent pass. To inspect an input boundary not called out in the recent KOL-path pass, read `app/components/CaptureKolRef.tsx`, `app/components/KolBanner.tsx`, and the `kolRef` validation in `app/api/deposits/route.ts`. The URL capture caps values at 64 characters, the display formatter caps the rendered name at 24 characters and uses React text rendering, and the API independently rejects persisted referral labels longer than 120 characters; the banner explicitly says the link label does not verify an endorsement. Fetched raw production responses with `curl` for `/`, `/?ref=kol_alex`, a 2,048-character `ref`, `/api/gas`, and `/deposit/status/demo`: all page requests returned HTTP 200 HTML, gas returned HTTP 200 JSON, and the status route returned HTTP 200 HTML with its expected title. The targeted referral check found existing guards for the suspected malformed-label issue, and this pass did not substantiate a distinct fixable defect. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T19:18:17Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T19:44:17Z
+
+### [Codex review] 2026-12-18 — docs/evidence and reduced-motion cross-check; no new fix
+Read `OVERNIGHT_BRIEF.md`, the required `SPEC.md`, and the recent log tail before this pass. To avoid repeating the logged metadata, focus, referral, and broad API reviews, checked a separate set of seams: read `README.md`, `testnet-evidence.md`, `lib/chain.ts`, and `lib/constants.ts`; compared the documented live URL and MockUSDC contract address with the current source; fetched `https://projecto-blond.vercel.app/` with `curl -sS -L` (HTTP 200); and checked the evidence transaction hashes' Arbiscan-linked contract references in the document. The deployment URL and configured MockUSDC address agree with the docs, and the evidence explicitly distinguishes local API execution from Vercel execution. Also reviewed animation declarations in `app/globals.css` and found the shared `prefers-reduced-motion: reduce` rule already disables them and transitions. No new specific, fixable discrepancy surfaced in these checks. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T19:49:17Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T20:19:17Z
+
+## Cron tick: 2026-12-18T20:20:17Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+### [Codex review] 2026-12-18 20:20 UTC — API method/caching pass; no new fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent `OVERNIGHT_LOG.md` tail before this independent review. Focused on API response behavior and transfer triggering beyond the already logged broad input-validation checks: read `app/api/gas/route.ts`, `app/api/deposits/check/route.ts`, `app/api/deposits/route.ts`, `app/api/deposits/[id]/route.ts`, `app/api/deposits/[id]/pull/route.ts`, `app/api/deposits/[id]/reconcile/route.ts`, and `lib/pull.ts`. The mutating routes enforce same-origin requests; pull and reconcile independently validate approval state, and concurrent pulls for one deposit share an in-process attempt. Fetched the live `/api/deposits/check?wallet=0x0000000000000000000000000000000000000000&amount=1` with `curl -sS -L -D ... -o ...`; it returned HTTP 200 JSON `{"conflict":null}` with `Cache-Control: private, no-store`. Fetched `/api/gas` the same way; it returned HTTP 200 with a live `gwei` value, `Cache-Control: public, max-age=0, must-revalidate`, and `x-vercel-cache: MISS`. Also read the deposit and confirmation screens while checking submit behavior: amount submission is explicit and copy-address control is `type="button"`. This pass did not substantiate a distinct API or UI defect worth changing. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T20:51:18Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T20:54:18Z
+
+### [Codex review] 2026-12-18 — add requested exact/unlimited approval scope choice
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail. The brief's spec explicitly requires an approval-scope choice (exact amount by default versus unlimited with a higher-risk warning). Read `app/deposit/approve/page.tsx`, `app/api/deposits/route.ts`, `lib/pull.ts`, `lib/types.ts`, and the README: the screen only ever submitted an exact allowance, the create API rejected every mode except `exact`, and the pull validator only accepted an exact allowance. Added an accessible radio choice with exact selected by default and an explicit unlimited-risk/revocation warning; the selected amount is now persisted, and both create and pull paths verify the approval calldata matches the selected exact or `uint256` maximum amount. Updated the README to document both choices and that the evidence transactions used exact approvals. `npm run build` passed; existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings remain. `git diff --check` passed. Deployment/live verification follows after commit and push.
