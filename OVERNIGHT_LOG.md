@@ -56885,3 +56885,6 @@ Codex review tick finished, exit code 0
 Claude Code session not logged in / expired. Skipping this tick.
 
 ## Codex review tick: 2026-12-18T15:39:14Z
+
+### [Codex review] 2026-12-18 15:55 UTC — prevent iOS input zoom on deposit form
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail first. For a mobile browser behavior check not recorded in prior cycles, fetched `https://projecto-blond.vercel.app/deposit` with curl and inspected its linked production CSS chunk (`/_next/static/css/ca9b3899c61067e9.css` before the fix): the shared `.input` rule set `font-size:15px`. iOS Safari zooms the viewport when a focused form control uses text smaller than 16px, which can disrupt the narrow deposit flow. Changed `.input` in `app/globals.css` to `text-base` (16px) and added a short comment explaining the mobile constraint. `npm run build` passed; the existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings remain. Commit `c43a75e` was pushed to `main`; production deployment `dpl_5B562UJvB7NxLfnzsgMrskSvhB4r` reached READY and was aliased to production. Verified `curl` returned HTTP 200 for `/deposit` and the new linked CSS contains `.input{...font-size:1rem;line-height:1.5rem...}`.
