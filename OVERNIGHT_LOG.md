@@ -56888,3 +56888,39 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-18 15:55 UTC — prevent iOS input zoom on deposit form
 Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail first. For a mobile browser behavior check not recorded in prior cycles, fetched `https://projecto-blond.vercel.app/deposit` with curl and inspected its linked production CSS chunk (`/_next/static/css/ca9b3899c61067e9.css` before the fix): the shared `.input` rule set `font-size:15px`. iOS Safari zooms the viewport when a focused form control uses text smaller than 16px, which can disrupt the narrow deposit flow. Changed `.input` in `app/globals.css` to `text-base` (16px) and added a short comment explaining the mobile constraint. `npm run build` passed; the existing MetaMask async-storage, pino-pretty, and viem critical-dependency warnings remain. Commit `c43a75e` was pushed to `main`; production deployment `dpl_5B562UJvB7NxLfnzsgMrskSvhB4r` reached READY and was aliased to production. Verified `curl` returned HTTP 200 for `/deposit` and the new linked CSS contains `.input{...font-size:1rem;line-height:1.5rem...}`.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T15:47:14Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T16:14:14Z
+
+### [Codex review] 2026-12-18 — independent live copy and demo-boundary pass; no new fix
+Read `OVERNIGHT_BRIEF.md`, its required `SPEC.md`, and the recent review tail first. The recent passes already covered metadata, contrast, forms, API validation, state retention, and the mobile input-size fix, so this pass focused on whether the public-facing copy makes the real/mock boundary unclear. Read `app/page.tsx`, `app/components/FlowChrome.tsx`, the status copy in `app/deposit/status/[id]/page.tsx`, and the real-vs-mocked and limitations sections of `README.md`; searched app and docs for claims about returns, guaranteed profit, and real trading credit. The homepage explicitly names MockUSDC and Arbitrum Sepolia and says Hyperliquid credit is hypothetical; the shared flow footer says bridging and crediting are simulated; the terminal status says no actual trading balance is credited. README separately documents the real testnet transfer and the mocked destination credit. Fetched production `/`, `/deposit`, and `/deposit/status/demo` with `curl -sS -L`, saved and inspected their raw HTML, and confirmed HTTP 200 HTML responses (the status route correctly used private no-store caching). This copy and boundary check did not substantiate a specific misleading claim or other fixable issue. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T16:17:14Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-18T16:47:15Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T16:49:15Z
+
+### [Codex review] 2026-12-18 16:50 UTC — KOL attribution path and token-source check; no new fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail first. To avoid repeating the already logged general live-markup, accessibility, and API passes, traced the attribution path through `app/components/CaptureKolRef.tsx`, `app/providers.tsx`, `app/flow-context.tsx`, `app/login/page.tsx`, and `app/deposit/approve/page.tsx` into `app/api/deposits/route.ts`; referral capture is mounted at the root, survives the step navigation in session state, and is sent with deposit creation. Fetched `https://projecto-blond.vercel.app/login?ref=kol_alex` via `curl -sS -L -D /tmp/codex-attrib-h -o /tmp/codex-attrib-body`; it returned HTTP 200 HTML. Also read `app/globals.css` and `tailwind.config.ts` for drift across the shared surfaces: component styles consistently use the configured turquoise accent, while amber/rose/emerald remain semantic warning/error/success colors; the base background and foreground match their Tailwind CSS variables. This specific pass did not establish a distinct fixable attribution or token inconsistency. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T17:17:15Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T17:24:15Z
+
+### [Codex review] 2026-12-18 — wallet-role drift check; no distinct fix found
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail first. For a fresh review beyond the recent route, metadata, and API checks, traced wallet role labels through `app/login/page.tsx`, `app/components/WalletRoles.tsx`, `app/deposit/confirm/page.tsx`, `app/flow-context.tsx`, and the status/approval screens. Verified that a wallet-based sign-in identity is updated when the connected account changes, that any account switch clears destination confirmation, and that the funding and simulated trading account labels use the connected wallet. Fetched `https://projecto-blond.vercel.app/deposit/status/demo` with `curl -sS -L -D /tmp/codex-fresh-status-h -o /tmp/codex-fresh-status.html`; it returned HTTP 200 HTML with the expected status-page title, skip link, and named home link. This specific pass did not substantiate a separate user-impacting wallet-role defect worth changing. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-18T17:47:16Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-18T17:59:16Z

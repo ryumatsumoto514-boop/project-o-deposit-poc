@@ -160,7 +160,7 @@
     @apply break-all rounded-md border border-white/[0.15] bg-black/40 p-3 font-mono text-[13px] text-slate-300;
   }
   a {
-    @apply text-accent-400 transition-colors hover:text-accent-300;
+    @apply rounded-sm text-accent-400 transition-colors hover:text-accent-300 outline-none focus-visible:ring-4 focus-visible:ring-accent-500/50;
   }
 
   /* App shell header — trading-terminal chrome */
