@@ -196,7 +196,7 @@ export default function DepositApprovePage() {
         setErrorMessage({
           title: "The deposit transfer couldn't be started",
           detail:
-            "Your approval went through, but we couldn't pull the funds yet. You can check its status — we'll keep retrying automatically.",
+            "Your approval went through, but we couldn't pull the funds yet. The status tracker will retry when it is safe. If the submission outcome is unclear, it will pause for a manual check to avoid sending the transfer twice.",
         });
       }
 
