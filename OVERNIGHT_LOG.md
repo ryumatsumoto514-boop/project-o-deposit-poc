@@ -57177,3 +57177,29 @@ Claude Code session not logged in / expired. Skipping this tick.
 ### [Codex review] 2026-12-19 — reconnect wait announcement accessibility fix
 Read `OVERNIGHT_BRIEF.md`, the latest `OVERNIGHT_LOG.md` tail, and `SPEC.md`. Fetched the production `/deposit/approve` raw HTML with `curl -sS -L --max-time 20 -D /tmp/codex-pages.h ...`; it returned HTTP 200 with noindex metadata and a reconnect/loading `<main>`. Read `app/components/FlowChrome.tsx` and confirmed `FlowLoading` was used by flow screens while session/wallet hydration or wallet reconnection completed, but its visible “Reconnecting your wallet…” message was a plain span without live-region semantics. Added `role="status"`, `aria-live="polite"`, and `aria-busy="true"` to that message so assistive technology can announce the waiting state. `npm run build` completed successfully; Next emitted optional dependency and critical dependency warnings from MetaMask/WalletConnect/viem packages, with no build or type errors. Commit, push, production deploy, and live HTML verification follow.
 Live verification completed: `vercel --token "$VERCEL_TOKEN" --yes --prod` reached READY and aliased the deployment to `https://projecto-blond.vercel.app`. Fetched `https://projecto-blond.vercel.app/deposit/approve` with `curl -sS -L --max-time 20 -D /tmp/codex-live.h -o /tmp/codex-live.html`; it returned HTTP 200, and the raw server-rendered HTML contains `<span role="status" aria-live="polite" aria-busy="true" ...>Reconnecting your wallet…</span>`. The change is live. Commit `5aa6e58` was pushed to `origin/main`; this verification note is committed separately.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T09:26:38Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T09:44:38Z
+### [Codex review] 2026-12-19 — deposit input and confirmation accessibility source/live pass; no new fix
+Read the brief and latest log tail first. Took a focused look at mobile form interaction and accessible error/confirmation behavior because prior passes centered on API edge cases, metadata, and general control labels: read `app/deposit/page.tsx` and `app/deposit/confirm/page.tsx`, then fetched `https://projecto-blond.vercel.app/deposit` with `curl -sS -L --max-time 20 -o /tmp/codex-deposit-live.html -w ...` (HTTP 200). The amount field has an associated label, decimal input mode, `aria-invalid`/`aria-describedby` error wiring, and the submit button is scrolled into view when iOS visual viewport changes. The destination checkbox text is programmatically associated by its wrapping label; copy feedback uses a polite live region, and Continue stays disabled until confirmation. The live route server-renders the reconnect/loading state before wallet hydration, so this pass cannot validate wallet-dependent form rendering from raw HTML alone. I did not find a distinct substantiated defect in this slice and made no product code changes; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T09:57:39Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T10:19:39Z
+
+### [Codex review] 2026-12-19 — shared text contrast and live status route check; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail first. For a fresh check beyond the logged visual consistency reviews, inspected the actual foreground/background utility pairs and semantic text colors in `app/globals.css`, `tailwind.config.ts`, and `app/**/*.tsx`, including secondary slate text, turquoise links/labels, and warning/error/success text. Calculated WCAG contrast ratios for the shared card surface (`#10131a`): slate-400 secondary text is 7.25:1, accent-400 is 12.28:1, amber-200 is 14.92:1, rose-300 is 9.83:1, and emerald-300 is 12.19:1; the dark primary-button text on accent-500 is 12.95:1. Fetched the live `/deposit/status/demo` route with `curl -sS -L --max-time 20`; it returned HTTP 200 HTML. These checks did not substantiate a contrast or route-render defect worth changing. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T10:27:39Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T10:54:39Z
+
+### [Codex review] 2026-12-19 — independent live-route and screen-copy pass; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the recent `OVERNIGHT_LOG.md` tail, and `SPEC.md` first. For a fresh pass beyond the logged API boundary, contrast, metadata, and form accessibility checks, crawled the live `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, and `/this-route-does-not-exist` paths using `curl -sS -L --max-time 15 -o /tmp/codex-review-body -w ...`; the six app routes returned HTTP 200 HTML and the unknown route returned HTTP 404 HTML. Read `app/components/AppHeader.tsx`, `app/components/WalletRoles.tsx`, `app/components/KolBanner.tsx`, `app/components/icons.tsx`, `app/layout.tsx`, `app/not-found.tsx`, and the error/success copy branches in `app/deposit/status/[id]/page.tsx`. The controls have visible or programmatic names, decorative SVGs are hidden from assistive technology, referral text identifies itself as an unverified link label, wallet-role labels distinguish the accounts, and status copy distinguishes real Arbitrum Sepolia transactions from simulated Hyperliquid credit. This source/live pass did not establish a distinct user-impacting issue to fix. No application code changed; build and redeploy were not applicable.
