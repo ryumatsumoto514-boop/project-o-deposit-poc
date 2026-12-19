@@ -49,10 +49,10 @@ export function KolBanner({ kolRef: kolRefProp }: { kolRef?: string | null } = {
   if (!kolRef) return null;
 
   return (
-    <div className="banner-amber flex w-full items-start gap-2.5">
-      <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-      <span className="min-w-0 [overflow-wrap:anywhere] text-amber-100/90">
-        Referral link label: <strong className="text-amber-100">{formatKolName(kolRef)}</strong>.
+    <div className="banner-accent flex w-full items-start gap-2.5">
+      <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent-300" />
+      <span className="min-w-0 [overflow-wrap:anywhere] text-accent-200">
+        Referral link label: <strong className="text-accent-200">{formatKolName(kolRef)}</strong>.
         This label comes from the link and does not verify an endorsement.
         Exchange O is independent — deposit and trading decisions are yours
         alone.

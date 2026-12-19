@@ -57296,3 +57296,69 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-19 — approval failure recovery transaction link
 Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail, then reviewed the failure branch in `app/deposit/approve/page.tsx` and fetched the production `/deposit/approve` HTML with `curl -sS -L --max-time 20`. Found a recovery gap: after `writeContract` returned an approval hash, a subsequent API/network failure showed instructions to inspect wallet activity but omitted the direct transaction hash/link. Saved the returned hash in page state and included a rel-safe Arbiscan Sepolia transaction link in the error alert, so users can verify whether approval landed before deciding their next step. `npm run build` passed locally; it emitted the existing optional MetaMask/WalletConnect dependency and viem critical-dependency warnings. Committed as `0e419f9` and pushed to `origin/main`; production deployment completed READY and aliased to `https://projecto-blond.vercel.app`. Verified live `/deposit/approve` returned HTTP 200 and its referenced client bundle contains the approval-hash recovery copy and Arbiscan link. The error branch is client-rendered, so curl of the initial HTML alone cannot exercise the wallet-failure interaction.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T17:03:50Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T17:19:50Z
+
+### [Codex review] 2026-12-19 — fresh deposit API validation and production response check; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the latest `OVERNIGHT_LOG.md` tail before this pass. Took a targeted edge-case look at the live deposit API rather than repeating the already logged malformed JSON, decimal-equivalence, and missing-ID checks: read `app/api/deposits/route.ts`, `lib/store.ts`, and `lib/constants.ts`, focusing on numeric bounds and case-insensitive wallet matching. The API requires a positive decimal string with at most six places, caps it at 1,000 MockUSDC before `parseUnits`, validates both addresses, and compares wallet addresses case-insensitively for in-flight duplicate prevention. Fetched production `https://projecto-blond.vercel.app/api/gas` using `curl -sS -L --max-time 20 -D /tmp/codex-check-head -o /tmp/codex-check-body`; it returned HTTP 200 JSON (`{"gwei":0.02004}`) with `cache-control: public, max-age=0, must-revalidate` and `x-vercel-cache: MISS`. This narrow review did not establish a distinct defect worth fixing. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T17:33:50Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T17:54:51Z
+
+### [Codex review] 2026-12-19 — production API origin and cache boundary spot-check; no distinct fix
+Read `OVERNIGHT_BRIEF.md` and the latest log tail first. Took a focused production API boundary pass beyond the prior malformed-JSON, amount-bound, and duplicate-key checks: read `next.config.mjs` and all deposit route handlers under `app/api/deposits/`, then sent raw `curl -i` requests to the live `/api/deposits` and `/api/deposits/check` endpoints. A POST with `Origin: https://attacker.example` returned `403 INVALID_ORIGIN` with `Cache-Control: private, no-store`; a same-origin request with malformed wallet data returned a controlled `400 INVALID_REQUEST` and the same private cache policy; a preflight request for 1001 MockUSDC returned `400` with the documented 1000 cap and `private, no-store`. OPTIONS requests to `/api/deposits`, `/api/deposits/check`, and `/api/gas` returned `204` with allowed methods and no permissive CORS headers. I found no distinct defect in this boundary check. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T18:03:51Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T18:29:51Z
+
+### [Codex review] 2026-12-19 — production hydration asset and wallet CSP check; no new fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent review tail first. For a fresh production seam beyond page HTML, metadata, and route response checks already logged, fetched the live homepage HTML with `curl -sS -L --max-time 20` and extracted every referenced `/_next/static/` script, stylesheet, and font. Fetched each referenced asset individually; all 19 returned HTTP 200 with the expected JavaScript, CSS, or WOFF2 content type, so this deployment has no missing hydration assets. Then read `next.config.mjs` and `lib/wagmiConfig.ts` and compared the live CSP response header with the configured Arbitrum Sepolia RPC transport: `connect-src` allows the RPC origin used by wagmi and leaves same-origin API calls available. This targeted deployment check did not reveal a distinct broken asset or wallet networking defect. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T18:33:51Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-19T19:04:51Z
+
+## Codex review tick: 2026-12-19T19:04:51Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+### [Codex review] 2026-12-19 — independent raw production HTML and accessibility affordance pass; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the recent `OVERNIGHT_LOG.md` tail, and `SPEC.md` first. Fetched raw production responses with `curl -sS -L --max-time 20` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, `/robots.txt`, and `/api/gas`. All returned HTTP 200 with the expected HTML, text, or JSON content type; the per-deposit status route returned private/no-store caching headers, while gas telemetry was uncached. Parsed server-rendered HTML across the six page routes for buttons and images: no unlabeled image was emitted, and rendered buttons had visible text; then inspected `app/layout.tsx`, `app/components/AppHeader.tsx`, and `app/deposit/confirm/page.tsx` for the skip link, accessible wallet/home labels, and the copy-address label. Read the KOL disclosure and homepage copy in `app/components/KolBanner.tsx` and `app/page.tsx` against `SPEC.md`'s misleading-claims boundary; copy clearly identifies the referral as an unverified link label and the bridge/crediting as simulated. This focused live/source pass found no new user-impacting issue worth changing. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T19:35:52Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T19:39:52Z
+
+### [Codex review] 2026-12-19 19:40 UTC — status-poll lifecycle and retry behavior; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the recent `OVERNIGHT_LOG.md` tail, and `SPEC.md` first. For a fresh seam beyond the logged API validation and accessibility passes, inspected the client polling lifecycle in `app/deposit/status/[id]/page.tsx` alongside `app/api/deposits/[id]/reconcile/route.ts`, `app/api/deposits/[id]/pull/route.ts`, `app/api/deposits/[id]/route.ts`, and `lib/store.ts`. Checked that polling does not overlap, failed requests preserve the last successful status and retry, repeated 404s are treated as best-effort storage misses before the unavailable state, and background tabs pause and resume polling on visibility changes; this source review did not substantiate a defect. Fetched `https://projecto-blond.vercel.app/deposit/status/demo` with `curl -sS -L --max-time 20 -D /tmp/codex-poll-status.headers -o /tmp/codex-poll-status.html -w ...`; it returned HTTP 200, `text/html`, 15,162 bytes, and server-rendered the loading state plus a polite status live region. The client-only poll/failure branches cannot be exercised from initial raw HTML. No application code changed, so build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T20:05:52Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T20:14:52Z
+
+### [Codex review] 2026-12-19 20:15 UTC — raw-route links and generated share assets; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the latest log tail, and `SPEC.md` first. For a fresh production check beyond prior route status, SEO tags, and asset checks, crawled raw HTML from `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, and `/deposit/status/demo` with Python `urllib` (equivalent GETs to curl): all returned HTTP 200, with no broken same-site page links emitted in the server-rendered HTML; checked those page links in source with `rg -n "href=|router\\.(push|replace)" app --glob '*.tsx'`. Verified production `/favicon.ico`, generated `/icon`, generated `/apple-icon`, and `/opengraph-image` each return HTTP 200 with image content types; extracted live homepage metadata has `og:image` and `twitter:image` URLs pointing to the working 1200x630 Open Graph PNG route. Read `app/layout.tsx` and confirmed it declares the matching metadata base and the explicit noindex policy. This focused live/source pass did not establish a concrete defect to fix. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-19T20:35:52Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-19T20:49:53Z
+
+### [Codex review] 2026-12-19 — KOL disclosure severity color aligned with design tokens
+Read `OVERNIGHT_BRIEF.md`, the recent `OVERNIGHT_LOG.md` tail, and `SPEC.md`. Inspected `tailwind.config.ts`, the semantic color guidance and banner classes in `app/globals.css`, and `app/components/KolBanner.tsx`; fetched raw production `/` and `/login` HTML with `curl -sS -L --max-time 20`. Found that the KOL referral disclosure used `banner-amber` and amber icon/text despite the CSS explicitly reserving amber for warnings and `banner-accent`/turquoise for informational disclosures. Switched the disclosure to `banner-accent` with accent-colored icon and text; wording and behavior are unchanged. `npm run build` passed; it emitted the existing optional MetaMask/WalletConnect dependency warnings and viem critical-dependency warning. After deployment, fetched `/?ref=kol_alex` and `/login` with curl; both returned HTTP 200. Extracted the live homepage stylesheet URLs and fetched both stylesheets; the emitted production CSS contains `.banner-accent`, the semantic informational treatment used by the updated banner. This preserves the intended severity meaning and is consistent with the rest of the palette.
