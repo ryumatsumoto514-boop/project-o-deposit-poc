@@ -56,6 +56,7 @@ export default function DepositApprovePage() {
   const [errorMessage, setErrorMessage] = useState<{ title: string; detail: string } | null>(null);
   const [blockedDeposit, setBlockedDeposit] = useState<DepositRecord | null>(null);
   const [untrackedApprovalTxHash, setUntrackedApprovalTxHash] = useState<string | null>(null);
+  const [approvalTxHash, setApprovalTxHash] = useState<string | null>(null);
   const [orphanedDepositId, setOrphanedDepositId] = useState<string | null>(null);
   const [approvalMode, setApprovalMode] = useState<"exact" | "unlimited">("exact");
 
@@ -90,6 +91,7 @@ export default function DepositApprovePage() {
     }
     setErrorMessage(null);
     setOrphanedDepositId(null);
+    setApprovalTxHash(null);
     setStep("checking");
     let createdDepositId: string | null = null;
 
@@ -126,6 +128,7 @@ export default function DepositApprovePage() {
         functionName: "approve",
         args: [DEPOSIT_ADDRESS, approvedAmount],
       });
+      setApprovalTxHash(approveTxHash);
 
       const createPayload = JSON.stringify({
         mockIdentity,
@@ -412,6 +415,20 @@ export default function DepositApprovePage() {
                     check its status
                   </a>.
                 </span>
+              </>
+            )}
+            {approvalTxHash && (
+              <>
+                {" "}
+                Approval transaction hash: {" "}
+                <a
+                  href={`https://sepolia.arbiscan.io/tx/${approvalTxHash}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-rose-200 underline hover:text-rose-100"
+                >
+                  view on Arbiscan ↗
+                </a>.
               </>
             )}
           </span>
