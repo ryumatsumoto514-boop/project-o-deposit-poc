@@ -29,7 +29,9 @@ export function FlowLoading() {
   return (
     <main id="main-content" className="page-shell items-center justify-center gap-3 text-slate-400">
       <SpinnerIcon className="h-5 w-5" />
-      <span className="text-sm">Reconnecting your wallet…</span>
+      <span role="status" aria-live="polite" aria-busy="true" className="text-sm">
+        Reconnecting your wallet…
+      </span>
       {stuck && (
         <>
           <p className="max-w-xs text-center text-xs text-slate-400">
