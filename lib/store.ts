@@ -56,6 +56,12 @@ export const depositStore = {
   get(id: string): DepositRecord | undefined {
     return deposits.get(id);
   },
+  findByApprovalTxHash(approveTxHash: string): DepositRecord | undefined {
+    const normalizedHash = approveTxHash.toLowerCase();
+    return Array.from(deposits.values()).find(
+      (d) => d.approveTxHash?.toLowerCase() === normalizedHash
+    );
+  },
   update(id: string, patch: Partial<DepositRecord>): DepositRecord | undefined {
     const existing = deposits.get(id);
     if (!existing) return undefined;

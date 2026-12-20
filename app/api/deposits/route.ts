@@ -212,6 +212,16 @@ export async function POST(req: NextRequest) {
     // confirmation before any transferFrom call.
   }
 
+  // An approval transaction is a one-time proof for creating a deposit.
+  // Replaying its hash after the original deposit completes must not create
+  // another record (especially when the user chose unlimited approval).
+  if (depositStore.findByApprovalTxHash(body.approveTxHash)) {
+    return privateJson(
+      { error: "APPROVAL_ALREADY_USED", message: "This approval transaction has already been used for a deposit." },
+      { status: 409 }
+    );
+  }
+
   const conflict = findConflictingInFlightDeposit(body.userWallet, body.amount);
   if (conflict) {
     return privateJson(
