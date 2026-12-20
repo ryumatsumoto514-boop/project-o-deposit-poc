@@ -57578,3 +57578,6 @@ Claude Code session not logged in / expired. Skipping this tick.
 Claude Code session not logged in / expired. Skipping this tick.
 
 ## Codex review tick: 2026-12-20T10:15:17Z
+
+### [Codex review] 2026-12-20 — removed duplicate reduced-motion reset
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent `OVERNIGHT_LOG.md` tail, then inspected the end of `app/globals.css`. Found two global `@media (prefers-reduced-motion: reduce)` blocks back-to-back: the first disables animation and transitions, suppresses decorative flow/pulse dots, and removes active-button scaling; the second repeated only a subset of the reset with 0.01ms timing values. Removed the redundant second block so one policy defines the behavior. `npm run build` passed locally; the existing optional MetaMask/WalletConnect dependency warnings remained. Committed as `e09f4a8`, pushed to `main`, and deployed production as `dpl_JAjJBq5G3wH1HfaWRACYHX5zjvyW` (READY). Verified `https://projecto-blond.vercel.app/` returned HTTP 200 with 22,165 bytes, and both referenced production CSS assets returned HTTP 200; the deployed stylesheet no longer has the duplicate 0.01ms reset.
