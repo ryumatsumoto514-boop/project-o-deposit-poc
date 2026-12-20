@@ -57560,3 +57560,21 @@ Claude Code session not logged in / expired. Skipping this tick.
 
 ### [Codex review] 2026-12-20 — reduced-motion accessibility support
 Read `OVERNIGHT_BRIEF.md`, the latest log tail, and `SPEC.md`, then inspected `tailwind.config.ts` and `app/globals.css`. The global stylesheet defines continuously pulsing LED and pulse-ring status animations plus transition effects, but had no `prefers-reduced-motion` handling. Added a global reduced-motion media query in `app/globals.css` that makes animations and transitions effectively immediate and disables smooth scrolling; status meaning remains conveyed by the existing static text and colors. `npm run build` passed locally (with existing dependency-resolution warnings for optional MetaMask/WalletConnect packages), and the Vercel production build completed successfully. Committed as `9d4f1bc`, pushed to `main`, and deployed. Verified `https://projecto-blond.vercel.app/` returned HTTP 200 (22,165 bytes) and fetched its newly referenced CSS asset directly; the deployed CSS contains the reduced-motion media rule. The deployment also emitted those pre-existing optional dependency warnings, but finished READY.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-20T09:11:16Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-20T09:40:16Z
+
+### [Codex review] 2026-12-20 — interactive flow markup and shared contrast tokens; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the latest `OVERNIGHT_LOG.md` tail first. For a fresh pass outside the previously reviewed metadata/API/copy areas, fetched production `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, and `/deposit/status/demo` with `curl -sS -L --max-time 20`; all returned HTTP 200, nonempty `text/html` responses (22,165; 17,190; 14,351; 14,875; 15,014; and 15,162 bytes respectively). Read the source for the amount, login, address-confirmation, and shared root-layout screens. Confirmed the amount and confirmation controls have associated labels, validation is announced with `role=alert`, the copy control has an accessible name and polite status feedback, interactive buttons have visible focus styling via the shared `.btn` class, and the root layout includes a keyboard skip link. Read `app/globals.css` and `tailwind.config.ts` to check the shared foreground/background and accent values; the primary accent button uses dark text, while body copy uses slate-400 against dark surfaces. This targeted source-and-live pass did not establish a concrete accessibility, contrast, or route-rendering defect worth changing. No application code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-20T09:41:16Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-20T10:11:17Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-20T10:15:17Z
