@@ -20,13 +20,18 @@ const KNOWN_KOLS: Record<string, string> = {
 const MAX_DISPLAY_NAME_LENGTH = 24;
 
 function formatKolName(ref: string): string {
-  const normalized = ref.toLowerCase();
+  // Referral values are user-editable URL input. Keep bidirectional controls,
+  // zero-width characters, and punctuation out of the displayed identity so
+  // the unverified label cannot be made to read as a different partner.
+  const safeRef = ref.replace(/[^a-z0-9 _-]/gi, "").trim();
+  if (!safeRef) return "a partner";
+  const normalized = safeRef.toLowerCase();
   if (Object.prototype.hasOwnProperty.call(KNOWN_KOLS, normalized)) return KNOWN_KOLS[normalized];
   // Only strip "kol" when it's followed by a separator (the demo's own
   // "kol_alex"-style prefix convention) — an optional separator here would
   // also strip "kol" from a real code that merely starts with those three
   // letters (e.g. "kolohe_surf" -> "Ohe Surf" instead of "Kolohe Surf").
-  const words = ref
+  const words = safeRef
     .replace(/^kol[_-]/i, "")
     .split(/[_-]+/)
     .filter(Boolean)

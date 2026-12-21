@@ -57780,3 +57780,135 @@ Claude Code session not logged in / expired. Skipping this tick.
 ### [Codex review] 2026-12-20 — approval transaction replay could create a second deposit
 Read `OVERNIGHT_BRIEF.md`, the latest log tail, and `SPEC.md`. In a fresh replay check, traced `approveTxHash` through `app/api/deposits/route.ts`, `lib/store.ts`, and `app/api/deposits/[id]/pull/route.ts`. The create route validated that the supplied transaction really contained the right approval, but did not check whether that transaction hash had already created another record. Because completed deposits no longer match the in-flight wallet/amount guard, the same approval could be replayed after completion to create another record; this is especially relevant for unlimited approvals. Added a case-insensitive stored-hash lookup and a `409 APPROVAL_ALREADY_USED` response before record creation. `npm run build` completed successfully (with existing optional MetaMask/pino dependency and viem critical-dependency warnings). Next: commit, push, deploy, and confirm the production bundle/behavior.
 Production follow-up: Vercel deployment `dpl_9GyuqTxXmoocRQZWPAMHru93HJnv` completed READY and was aliased to `https://projecto-blond.vercel.app`. A post-deploy curl fetched the live homepage (HTTP 200, nonempty HTML); `GET /api/deposits` returned the expected method-only HTTP 405, confirming the live API route is active. I did not submit a valid approval-backed POST because that would mutate production deposit state. The live semantic replay rejection follows from the deployed server build; this review did not manufacture a production transaction to exercise it. Local build and Vercel build both completed successfully with the optional dependency warnings noted above.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-20T22:48:37Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-20T23:05:38Z
+
+### [Codex review] 2026-12-20 23:07 UTC — live gas telemetry and relayer retry check; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the recent log tail, including the new approval-hash replay fix. To check an adjacent but distinct operational surface, read `app/api/gas/route.ts`, `lib/chain.ts`, `lib/pull.ts`, `lib/relayer.ts`, and the create route's approval validation. Fetched `https://projecto-blond.vercel.app/api/gas` with `curl -sS -D ... -o ... --max-time 20`; it returned HTTP 200 JSON with a live gas quote (`gwei: 0.02004` at request time), and a separate HEAD request also returned HTTP 200 JSON. Source confirms the route is force-dynamic and reads the configured Arbitrum Sepolia client, while a failed read returns `gwei: null`. Traced the transfer retry path: concurrent pull attempts share one in-process promise, successful hashes make retries no-ops, and ambiguous submission errors park the deposit to avoid a second transfer. This focused live/source check did not establish a separate concrete defect to fix. No app code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-20T23:18:39Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-20T23:40:39Z
+
+### [Codex review] 2026-12-20 — end-to-end user-facing claims and approval copy; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the recent `OVERNIGHT_LOG.md` tail, and `SPEC.md` before this pass. Took a fresh pass across the authored copy on `app/page.tsx`, `app/login/page.tsx`, `app/deposit/page.tsx`, `app/deposit/confirm/page.tsx`, `app/deposit/approve/page.tsx`, and `app/deposit/status/[id]/page.tsx`, checking each claim against the spec's real-testnet/mock-Hyperliquid boundary and its prohibition on implying guaranteed returns. The homepage says MockUSDC and describes Hyperliquid credit as hypothetical; login labels email/Google as simulated; amount/confirmation/approval screens name the test token and network; approval scope explains exact versus future spending; and the success state says the credit is simulated and no trading balance is actually credited. Fetched the production `/deposit/approve` raw HTML with `curl -sS -L --max-time 20`; it returned the expected Next.js page shell and route metadata, while wallet-dependent approval controls remain client-rendered. This focused copy/boundary check did not establish a misleading financial claim or other concrete fixable defect. No product code or documentation changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-20T23:48:39Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T00:15:39Z
+
+### [Codex review] 2026-12-21 — live hydration assets and demo boundary; no distinct fix
+Read `OVERNIGHT_BRIEF.md` and the latest log tail first. For a fresh production check not repeated in those entries, fetched raw HTML from `https://projecto-blond.vercel.app/`, `/deposit/approve`, and `/deposit/status/demo` with `curl -sS -L --max-time 20`; each returned HTTP 200 and nonempty HTML, with the expected route title and testnet/mock disclosure present in the body. Extracted all JS and CSS URLs from the live `/deposit/approve` response and fetched each URL: all 20 assets returned HTTP 200 with JavaScript or CSS content types, so the page's hydration bundle and styles are available. Cross-checked those served route names against the corresponding app routes and the spec's requirement to clearly distinguish the testnet/mock flow from actual tradable funds; the responses retain that distinction. This focused live-response and asset check found no broken asset or concrete user-facing defect worth fixing. No product code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T00:18:39Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-21T00:48:40Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T00:50:40Z
+
+### [Codex review] 2026-12-21 — amount preflight boundary and referral-display review; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the current log tail first. For a focused API boundary check, read `app/api/deposits/check/route.ts`, `app/api/deposits/route.ts`, and `lib/constants.ts`, then fetched the live GET endpoint at `https://projecto-blond.vercel.app/api/deposits/check` with a valid zero address and amounts `1e3`, `1000.000001`, and `1000`. Production returned HTTP 400 with the decimal-format/cap error for exponent notation and over-cap input, and HTTP 200 with `{"conflict":null}` at the exact 1000 MockUSDC cap, matching source validation without mutating deposit state. Also read `app/components/CaptureKolRef.tsx`, `app/components/KolBanner.tsx`, and the README's real/mock and limitations sections: the root-mounted capture preserves the referral through flow state, limits display length, and labels unknown refs as unverified link labels; the README accurately distinguishes the self-deployed MockUSDC and simulated Hyperliquid credit. This specific API-boundary/referral/docs pass did not establish a concrete user-impacting defect, so no speculative product change was made. No build, commit, push, or redeploy was applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T01:18:40Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T01:25:40Z
+
+### [Codex review] 2026-12-21 01:27 UTC — metadata, crawler, and motion preference check; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the recent review entries, and `SPEC.md`, then checked the homepage's raw production response with `curl -sS https://projecto-blond.vercel.app/` and the `/robots.txt` and `/opengraph-image` endpoints with response headers. The HTML includes `noindex, nofollow`, absolute Open Graph/Twitter image URLs and alt text; `/robots.txt` allows fetches so crawlers can see the noindex directive, and the OG image route returned HTTP 200 `image/png`. Read `app/layout.tsx`, `app/robots.ts`, `next.config.ts`, `tailwind.config.ts`, and `app/globals.css`. The metadata base matches the live URL; the response also has the expected title/description and site security headers. While checking global motion styling, confirmed `app/globals.css` already has a `prefers-reduced-motion: reduce` rule disabling decorative animations and transitions, so the apparent motion-accessibility gap was already covered. This focused metadata/crawler/motion pass found no distinct fixable defect. No app code changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T01:48:41Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T02:00:41Z
+
+### [Codex review] 2026-12-21 02:02 UTC — fresh production preflight and contrast pass; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the latest review-log tail, and `SPEC.md` before this independent pass. Because earlier entries already exercised malformed/large amount inputs and several metadata/accessibility surfaces, I checked a fresh combination: fetched the live `GET /api/deposits/check?wallet=0x0000000000000000000000000000000000000000&amount=1` with curl while recording headers and body; it returned HTTP 200 JSON `{"conflict":null}` with `Cache-Control: private, no-store` and the deployed CSP. Read `app/api/deposits/check/route.ts` and `app/api/deposits/[id]/route.ts` to trace preflight validation and client-reported failure handling; preflight rejects malformed wallets and amounts before returning a clear result, while client timeout reports are limited to verified reverted approvals and re-check state after the RPC await. Also read `app/globals.css` and `tailwind.config.ts` for text palette/semantic consistency; the authored small supporting copy uses `text-slate-400` (not the lower-contrast slate-500), and accent/warning roles are explicitly separated. This focused live/API/CSS pass did not establish a concrete user-impacting defect. No product or documentation content changed. An npm build was started during the initial inspection but the environment shell did not support the brief's `source` command; it proceeded with the existing `.env.local` build environment, and was not needed to justify a change.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T02:18:41Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T02:35:41Z
+
+### [Codex review] 2026-12-21 — status polling and explorer-link source trace; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the latest log tail before this independent pass. Since recent entries already cover API input boundaries, replay prevention, metadata, and the primary status routes, I focused on the status page's live polling/error behavior and explorer links. Fetched raw production responses with `curl -sS -L --max-time 15` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, and `/api/gas`; all returned HTTP 200 with nonempty HTML or JSON bodies. Read `app/deposit/status/[id]/page.tsx`, `app/api/deposits/[id]/reconcile/route.ts`, `app/api/deposits/[id]/route.ts`, `lib/pull.ts`, and `lib/chain.ts`: status polling pauses while the tab is hidden, retries transient misses, and the transaction explorer URL is generated from the fixed Arbiscan Sepolia base and a validated transaction hash. The raw production pages and this source trace did not establish a concrete user-impacting defect. No product code or docs changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T02:48:42Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T03:10:42Z
+
+### [Codex review] 2026-12-21 — evidence/setup consistency and live flow route check; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the recent review tail, and `SPEC.md` first. For a fresh cross-check, compared the setup and deployment claims in `README.md` with the contract, transaction, and reproduction details in `testnet-evidence.md`, then traced the corresponding configured addresses in `lib/chain.ts`. The documented live URL matches the requested deployment; the MockUSDC address and exact-approval/transfer proof are consistently identified as testnet evidence, while the docs call out that reproduction deploys a new contract and needs the test keys/artifacts. Also fetched raw production responses with `curl -sS -L --max-time 15` for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, `/deposit/status/demo`, `/api/gas`, and `/robots.txt`; all returned HTTP 200 with expected HTML, JSON, or text content. This documentation/setup and live-route pass did not establish a concrete user-impacting defect. No product or documentation content changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T03:18:42Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T03:45:42Z
+
+### [Codex review] 2026-12-21 — live fallback and malformed-request boundary; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the latest review entries before this pass. I checked a different production edge surface with `curl -sS -L --max-time 15`: `/sitemap.xml` and `/manifest.webmanifest` both resolve through the app's not-found HTML, while an invalid wallet sent to `/api/deposits/check?wallet=bad&amount=1` returns HTTP 400 JSON `INVALID_REQUEST`; a nonexistent deposit reconcile request returns HTTP 405 (method-only route). Read `app/robots.ts` and the API check route to compare behavior with source: there is no sitemap/manifest feature declared for this demo, `robots.txt` intentionally allows crawling so crawlers can read the layout's noindex directive, and malformed wallet input is rejected before store lookup. The missing optional sitemap/manifest is not a demonstrated product defect here, and the API behavior matches its validator. No concrete fixable issue established in this focused pass; no product/docs content changed, so build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T03:48:42Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Cron tick: 2026-12-21T04:18:43Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T04:20:43Z
+
+### [Codex review] 2026-12-21 — route-specific production metadata and URL check; no distinct fix
+Read `OVERNIGHT_BRIEF.md` and the latest review-log tail first. To avoid repeating the recent homepage metadata pass, fetched the raw production HTML with curl for `/`, `/login`, `/deposit`, `/deposit/confirm`, `/deposit/approve`, and `/deposit/status/demo`, extracting each title, description, and robots directive. All six returned HTTP 200 with route-appropriate titles/descriptions, and every page emitted `noindex, nofollow` as intended for this testnet assignment demo. Then read `app/layout.tsx` and each flow route's metadata layout (`app/login/layout.tsx`, `app/deposit/layout.tsx`, `app/deposit/confirm/layout.tsx`, `app/deposit/approve/layout.tsx`, and `app/deposit/status/[id]/layout.tsx`): the metadata base matches the live host and each social card uses the shared Open Graph image. I found no route mismatch or missing production metadata that justified a change; adding canonical tags to these intentionally noindex pages would not address a demonstrated defect. No product or docs content changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T04:48:43Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T04:55:43Z
+
+### [Codex review] 2026-12-21 — status-screen motion and external-link safety; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, `SPEC.md`, and the latest review-log tail before this pass. Fetched the raw live status demo page with `curl -sS -D /tmp/proj-h -o /tmp/proj-body --max-time 20 https://projecto-blond.vercel.app/deposit/status/demo` (HTTP 200), then checked status-page source at `app/deposit/status/[id]/page.tsx` and its external explorer links. The external links use `target="_blank"` with `rel="noreferrer"` or `rel="noopener noreferrer"`; the status page also explains that Hyperliquid credit is simulated and that no actual trading balance is credited. Read the remaining animation rules and reduced-motion block in `app/globals.css`: authored animations and transitions are disabled under `prefers-reduced-motion`, and the live LED/flow dots are hidden. Searched authored app text and README/evidence claims for returns/profit language and testnet/mock boundaries; the public copy labels the bridge and credit simulation and does not promise returns. This focused motion, link, and claim check found no concrete fixable issue. No product or documentation content changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T05:18:43Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T05:30:44Z
+
+### [Codex review] 2026-12-21 — confirmation clipboard and account-switch behavior; no distinct fix
+Read `OVERNIGHT_BRIEF.md`, the recent log tail, and `SPEC.md` before this pass. For a narrower confirmation-step review than the prior general accessibility checks, fetched the raw production `/deposit/confirm` HTML with `curl -sS -L --max-time 20` and confirmed it returned a nonempty Next.js document with the route's client bundle reference. Read `app/deposit/confirm/page.tsx` directly: the full destination is rendered in text, the copy button has an accessible name, clipboard rejection gives a manual-copy fallback, and result text is announced with `role="status"` and `aria-live="polite"`. Traced the `confirmedAddress` effect and confirmed a funding-wallet change clears both the local checkbox and shared confirmation flag. This focused live/source check did not establish a concrete fixable defect. No application or docs content changed; build, commit, push, and redeploy were not applicable.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T05:48:44Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T06:05:44Z
+
+### [Codex review] 2026-12-21 06:07 UTC — token consistency and live deposit response; no distinct fix
+Read `OVERNIGHT_BRIEF.md` and the latest review-log tail first. For a focused fresh design-system pass, read the full `app/globals.css` and `tailwind.config.ts`, then searched authored app markup with `rg` for border-radius classes, literal hex colors, and semantic text/accent colors. Cards and banners consistently use `rounded-lg`; inputs/buttons and compact panels use `rounded-md`; the declared turquoise accent values match the authored brand/selection color, and amber/rose/emerald remain distinct status colors. Fetched the raw production `/deposit` document with `curl -sS -L --max-time 20 -D /tmp/projecto-review-headers ... -o /tmp/projecto-review-deposit.html`: it returned HTTP 200 `text/html` and the expected restrictive CSP. Rechecked the spec's real/mock boundary around lines 50–58: it explicitly requires the Hyperliquid-side check to remain clearly labeled as mocked; the inspected CSS/token surface provides no contrary claim or concrete defect. This pass found no worthwhile fix, so no product change, build, commit, push, or redeploy was warranted.
+Codex review tick finished, exit code 0
+
+## Cron tick: 2026-12-21T06:18:44Z
+Claude Code session not logged in / expired. Skipping this tick.
+
+## Codex review tick: 2026-12-21T06:40:45Z
+
+### [Codex review] 2026-12-21 — referral display bidirectional-control hardening
+Read `OVERNIGHT_BRIEF.md` and the recent review tail, then inspected `app/components/CaptureKolRef.tsx` and `app/components/KolBanner.tsx`. Capture capped referral length but allowed arbitrary Unicode into `formatKolName`; the resulting “Referral link label” was HTML-escaped by React but could still contain bidirectional/zero-width controls and visually disguise the unverified partner name. Updated `formatKolName` to strip everything except ASCII letters, digits, spaces, `_`, and `-` before known-code matching/title casing, and to fall back to “a partner” when nothing remains. `npm run build` passed (with existing optional wallet connector dependency and viem warnings). After deployment, verify by fetching the homepage with a hostile `?ref=` containing bidi controls and confirm the JS bundle includes the sanitizer; note that this capture component is client-side and referral is not rendered into server HTML. Commit/push/deploy verification follows.
