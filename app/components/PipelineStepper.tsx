@@ -44,7 +44,7 @@ export function PipelineStepper() {
           <p className="text-[12px] leading-relaxed text-slate-400">{stage.telemetry}</p>
           {stage.hash && (
             <p className="mt-auto pt-1 font-mono text-[11px] text-slate-400">
-              {stage.hash} <span className="text-slate-400">(example format)</span>
+              {stage.hash} <span className="text-slate-400">(illustrative only — not a real transaction)</span>
             </p>
           )}
         </div>
